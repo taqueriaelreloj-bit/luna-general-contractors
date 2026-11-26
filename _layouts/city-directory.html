@@ -1,0 +1,10 @@
+{%- capture directory_head -%}
+<link rel="stylesheet" href="/city-service-directory.css">
+<script src="/city-service-directory.js" defer></script>
+</head>
+{%- endcapture -%}
+{%- capture directory_footer -%}
+</footer>
+{% include city-service-directory.html %}
+{%- endcapture -%}
+{{ content | replace_first: '</head>', directory_head | replace_first: '</footer>', directory_footer }}

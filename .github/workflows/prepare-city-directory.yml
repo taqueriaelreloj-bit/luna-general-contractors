@@ -1,0 +1,41 @@
+name: Prepare and verify the city directory rollout
+on:
+  push:
+    branches: [sitewide-city-directory-nov26]
+    paths: ['.github/workflows/prepare-city-directory.yml', 'scripts/prepare_directory_rollout.py', '_layouts/city-directory.html', '_includes/city-service-directory.html']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /sitemap.xml
+            /_config.yml
+            /_includes/
+            /_layouts/
+            /city-service-directory.*
+            /scripts/prepare_directory_rollout.py
+      - name: Apply the directory layout to sitemap pages
+        run: python3 scripts/prepare_directory_rollout.py prepare
+      - name: Build HTML with the Pages renderer
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify every directory against the sitemap
+        run: python3 scripts/prepare_directory_rollout.py verify
+      - name: Save verified HTML sources to the preparation branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u -- '*.html'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Apply verified shared directory layout to sitemap pages'
+            git push origin HEAD:sitewide-city-directory-nov26
+          fi
