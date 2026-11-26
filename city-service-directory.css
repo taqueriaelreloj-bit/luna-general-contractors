@@ -1,0 +1,17 @@
+.luna-directory-footer { background: #06080a; color: #d7dbde; padding: 0 0 1.75rem; }
+.luna-directory-footer .container { display: block; }
+#directorio-luna { border-top: 1px solid #3a3d40; scroll-margin-top: var(--header-scroll-offset, 8rem); }
+#directorio-luna summary { cursor: pointer; }
+#directorio-luna > summary { padding: 1rem 0; color: var(--gold, #f0a900); font-weight: 700; }
+#directorio-luna .directory-search { max-width: 32rem; margin: .25rem 0 1rem; }
+#directorio-luna label, #directorio-luna output { display: block; }
+#directorio-luna input { width: 100%; margin: .35rem 0; padding: .65rem .8rem; border: 1px solid #767c80; border-radius: .3rem; color: #fff; background: #121519; font: inherit; }
+#directorio-luna .directory-group { border-top: 1px solid #34383a; }
+#directorio-luna .directory-group summary { padding: .65rem 0; font-weight: 600; }
+#directorio-luna small { margin-left: .4rem; color: #b7bdc2; }
+#directorio-luna ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .15rem 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+#directorio-luna li a { display: inline-block; padding: .35rem 0; color: #e4e6e8; text-decoration: underline; text-underline-offset: .18em; }
+#directorio-luna a:hover { color: var(--gold, #f0a900); }
+#directorio-luna :focus-visible { outline: 2px solid var(--gold, #f0a900); outline-offset: 3px; }
+#directorio-luna [hidden] { display: none !important; }
+@media (max-width: 760px) { #directorio-luna { padding-bottom: 3.5rem; } }
