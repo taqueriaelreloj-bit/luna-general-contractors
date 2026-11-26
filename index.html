@@ -869,11 +869,11 @@
     </div>
     <div class="container">
       <details id="directorio-luna">
-        <summary lang="es">Ver todas las ciudades y servicios</summary>
+        <summary>View all cities and services</summary>
         <div class="directory-search" hidden>
-          <label for="directory-query" lang="es">Buscar por ciudad, servicio o tema</label>
+          <label for="directory-query">Search by city, service, or topic</label>
           <input id="directory-query" type="search" placeholder="Carrollton roofing" autocomplete="off">
-          <output for="directory-query" lang="es" aria-live="polite"></output>
+          <output for="directory-query" aria-live="polite"></output>
         </div>
         <details class="directory-group">
           <summary><span>Company, services &amp; resources</span> <small>22</small></summary>
@@ -883,7 +883,6 @@
             <li><a href="/commercial.html">Commercial</a></li>
             <li><a href="/articles.html">Construction Guides</a></li>
             <li><a href="/drywall.html">Drywall</a></li>
-            <li><a href="/es.html">Español</a></li>
             <li><a href="/fencing.html">Fencing</a></li>
             <li><a href="/flooring.html">Flooring</a></li>
             <li><a href="/gallery.html">Gallery</a></li>
@@ -900,6 +899,7 @@
             <li><a href="/service-areas.html">Service Areas</a></li>
             <li><a href="/services-by-city.html">Services by City</a></li>
             <li><a href="/siding.html">Siding</a></li>
+            <li><a href="/es.html" hreflang="es">Spanish homepage</a></li>
           </ul>
         </details>
         <details class="directory-group">
@@ -2138,7 +2138,7 @@
           else if (previous) group.open = previous[index];
         });
         if (!words.length) previous = null;
-        status.textContent = words.length ? (total === 1 ? '1 página' : total + ' páginas') : '';
+        status.textContent = words.length ? (total === 1 ? '1 page' : total + ' pages') : '';
       });
     })();
   </script>
