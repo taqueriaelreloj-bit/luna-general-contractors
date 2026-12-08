@@ -11,7 +11,6 @@ export const profiles=[
  ['google','Google Business Profile','Reviews & information','Reseñas e información','https://www.google.com/maps/place/Luna+general+Contractors/@32.6546538,-97.0347791,17z/data=!3m1!4b1!4m6!3m5!1s0x864e89ec7a7b50e7:0xcc66b3bf2bc95eca!8m2!3d32.6546538!4d-97.0347791!16s%2Fg%2F11j65h1_vv','G'],
  ['pinterest','Pinterest','Ideas & project photos','Ideas y fotos','https://www.pinterest.com/lunabestcontractors/','P'],
  ['x','X','News & updates','Noticias y novedades','https://x.com/lunabestgc','𝕏'],
- ['yellowpages','Yellow Pages','Business information','Información del negocio',null,'YP'],
  ['mapquest','MapQuest','Find our business','Encuentra nuestro negocio','https://www.mapquest.com/us/texas/luna-general-contractors-516521428','⌖']
 ];
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
