@@ -58,6 +58,33 @@ function correctDecember2026(source, file) {
   if (file.endsWith('-general-contractor.html')) {
     html = html.replace(/<h1>General Contractor in ([^<]+), TX<\/h1>/, '<h1>General Contractor Services in $1, TX</h1>');
   }
+  // Let Google show large image previews on every indexable page.
+  html = html.replace(/<meta name="robots" content="index, follow"\s*\/?>/, '<meta name="robots" content="index, follow, max-image-preview:large">');
+  // Pages shared on social media need their own preview tags.
+  if ((file === 'gallery.html' || file === 'privacy.html') && !/property="og:title"/.test(html)) {
+    const attr = value => String(value).replace(/&/g, '&amp;').replace(/&amp;(amp|lt|gt|quot|#\d+);/g, '&$1;').replace(/"/g, '&quot;');
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+    const summary = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+    const url = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+    if (title && summary && url) {
+      const tags = [
+        `<meta property="og:type" content="website">`,
+        `<meta property="og:site_name" content="Luna General Contractors">`,
+        `<meta property="og:title" content="${attr(title)}">`,
+        `<meta property="og:description" content="${attr(summary)}">`,
+        `<meta property="og:url" content="${url}">`
+      ];
+      if (!/property="og:image"/.test(html)) tags.push('<meta property="og:image" content="https://lunageneralcontractors.com/assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp">');
+      if (!/name="twitter:card"/.test(html)) tags.push('<meta name="twitter:card" content="summary_large_image">');
+      html = html.replace(/(<link rel="canonical" href="[^"]*"\s*\/?>)/, `$1\n  ${tags.join('\n  ')}`);
+    }
+  }
+  // The lightbox image is filled in by script.js when a photo opens; give it
+  // a meaningful placeholder alt and size until then.
+  if (file === 'gallery.html') {
+    html = html.replace('<img class="general-gallery__lightbox-image" data-general-gallery-lightbox-image alt="" decoding="async">',
+      '<img class="general-gallery__lightbox-image" data-general-gallery-lightbox-image alt="Selected gallery image" width="1280" height="853" decoding="async">');
+  }
   if (file === 'gallery.html') html = html.replace(/<footer>\s*<\/footer>/, galleryFooter);
   html = html.replace(/<footer\b[\s\S]*?<\/footer>/, footer => {
     if (footer.includes('footer-hours')) return footer;
