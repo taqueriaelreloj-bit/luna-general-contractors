@@ -1,2 +1,2 @@
 path,classification,next_action,rationale
-"home-v2-preview.html","exclude-preview","keep-noindex","Preview page already canonicalizes to the homepage and declares noindex nofollow"
+home-v2-preview.html,exclude-preview,keep-noindex,Preview page already canonicalizes to the homepage and declares noindex nofollow
