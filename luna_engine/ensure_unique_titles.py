@@ -23,6 +23,8 @@ def main() -> None:
         html = html.replace(f"<title>{old_title}</title>", f"<title>{new_title}</title>", 1)
         html = html.replace(f'property="og:title" content="{old_title}"', f'property="og:title" content="{new_title}"', 1)
         html = html.replace(f'"name":"{old_title}"', f'"name":"{new_title}"', 1)
+        city = old_title[len("General Contractor in "):].split(", TX", 1)[0]
+        html = html.replace(f"<h1>General Contractor in {city}, TX</h1>", f"<h1>General Contractor Services in {city}, TX</h1>", 1)
         page.write_text(html, encoding="utf-8")
         changed += 1
 

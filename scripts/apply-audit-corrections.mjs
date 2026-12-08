@@ -53,6 +53,11 @@ function correctDecember2026(source, file) {
   if (description) {
     html = html.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*(")/g, `$1${description}$2`);
   }
+  // City hubs (allen.html) and their *-general-contractor.html pages shared one H1.
+  // Match the H1 to the distinct "General Contractor Services in ..." title.
+  if (file.endsWith('-general-contractor.html')) {
+    html = html.replace(/<h1>General Contractor in ([^<]+), TX<\/h1>/, '<h1>General Contractor Services in $1, TX</h1>');
+  }
   if (file === 'gallery.html') html = html.replace(/<footer>\s*<\/footer>/, galleryFooter);
   html = html.replace(/<footer\b[\s\S]*?<\/footer>/, footer => {
     if (footer.includes('footer-hours')) return footer;
