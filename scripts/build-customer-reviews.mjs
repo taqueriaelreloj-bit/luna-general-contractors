@@ -15,7 +15,7 @@ const translations=[
  ['View on Nextdoor →','Ver en Nextdoor →'],
  ['Real Customer Reviews','Reseñas de nuestros clientes'],
  ['5.0 Google Rating','Calificación de 5.0 en Google'],
- ['Based on 39 reviews · Checked Nov. 10, 2026','Basado en 39 reseñas · Verificado el 10 de noviembre de 2026'],
+ ['Based on 40 reviews · Checked Dec. 7, 2026','Basado en 40 reseñas · Verificado el 7 de diciembre de 2026'],
  ['View Our Google Profile →','Ver nuestro perfil de Google →'],
  ['Google review','Reseña en Google'],
  ['Professional, reliable and detail-oriented from planning through completion. The craftsmanship and finished work exceeded expectations.','Profesionales, confiables y atentos a los detalles desde la planificación hasta la entrega. La calidad y el resultado del trabajo superaron las expectativas.'],

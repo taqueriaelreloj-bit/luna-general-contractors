@@ -1079,6 +1079,19 @@ if (floatingCall) {
   const placeFloatingCall = () => {
     floatingCallFrame = 0;
     const mobile = window.matchMedia("(max-width: 760px)").matches;
+    // Audit Dec. 7, 2026: the hero already shows full-width call and estimate
+    // buttons, so keep the floating call hidden while they are on screen instead
+    // of covering "Get My Free Estimate".
+    const heroActions = mobile ? [...document.querySelectorAll(".hero-actions")] : [];
+    if (heroActions.some(actions => {
+      const bounds = actions.getBoundingClientRect();
+      return bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.innerHeight;
+    })) {
+      floatingCall.style.removeProperty("--gallery-controls-clearance");
+      floatingCall.style.visibility = "hidden";
+      floatingCall.setAttribute("aria-hidden", "true");
+      return;
+    }
     const controls = [...document.querySelectorAll("[data-page-owned-gallery-controls]")];
     const galleries = [...document.querySelectorAll("[data-page-owned-gallery]")];
     const blockers = [...controls, ...galleries];

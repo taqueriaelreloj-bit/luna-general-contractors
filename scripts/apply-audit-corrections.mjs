@@ -2,10 +2,67 @@ import {readFile, writeFile, readdir} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const auditAssetVersion = '20261110-page-corrections-1';
+export const auditAssetVersion = '20261207-page-corrections-1';
 export const fenceConcreteSelection = 'Fence-post footings need a project-specific mix, size, placement and curing plan based on the post system, soil and expected loads. Confirm the selected system instructions and site requirements before installation.';
 export const fenceConcreteCoverage = 'Confirm the selected mix and post-system documentation. Material strength values do not establish the capacity or service life of an unspecified fence footing.';
 export const paintingSelection = 'This reference is for interior surfaces only. Exterior work requires a coating approved for the exposure and substrate. Select sheen, preparation, primer and repair boundaries for the actual surface before ordering.';
+
+export const reviewSummaryEn = 'Based on 40 reviews · Checked Dec. 7, 2026';
+export const reviewSummaryEs = 'Basado en 40 reseñas · Verificado el 7 de diciembre de 2026';
+// Business hours confirmed by the owner on December 7, 2026 (matches Google Business Profile).
+export const businessHoursEn = 'Mon–Sat 8:00 AM–9:00 PM · Sun closed';
+export const businessHoursEs = 'Lun–Sáb 8:00 AM–9:00 PM · Dom cerrado';
+const shortDescriptions = {
+  'fireplace-framing-wood-slat-paneling-mansfield.html': 'Mansfield, TX fireplace feature wall by Luna General Contractors: wood framing, electric fireplace installation and modern wood slat paneling.',
+  'luxury-master-bathroom-remodel-midlothian.html': 'Master bathroom remodel in Midlothian, TX: custom walk-in shower, frameless glass, dual vanities, decorative tile and updated lighting.',
+  'north-richland-hills.html': 'Roofing, remodeling, restoration and commercial construction in North Richland Hills, TX. Call Luna at (817) 784-5998 for a free estimate.'
+};
+const shortTitles = {
+  'commercial.html': 'Commercial Construction & Build-Outs DFW | Luna',
+  'roofing.html': 'Roof Repair & Replacement in Dallas-Fort Worth | Luna',
+  'flooring.html': 'Flooring Installation DFW: LVP, Hardwood & Tile | Luna',
+  'black-white-patterned-kitchen-backsplash-grand-prairie.html': 'Black & White Patterned Backsplash, Grand Prairie | Luna',
+  'fireplace-framing-wood-slat-paneling-mansfield.html': 'Fireplace & Wood Slat Wall Paneling, Mansfield TX | Luna',
+  'gray-subway-metallic-accent-backsplash-midlothian.html': 'Gray Subway Backsplash, Metallic Accents, Midlothian | Luna',
+  'north-richland-hills-general-contractor.html': 'General Contractor Services, North Richland Hills TX | Luna'
+};
+const galleryFooter = `<footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html"><span class="brand-moon" aria-hidden="true"></span><span class="brand-copy"><strong>LUNA</strong><small>GENERAL CONTRACTORS</small><em>Roofing • Remodeling • Restoration</em></span></a>
+        <p>Quality construction and restoration for homes and businesses across Dallas–Fort Worth.</p>
+        <small>© Luna General Contractors. All rights reserved.</small>
+      </div>
+      <div><h3>Services</h3><a href="roofing.html">Roofing</a><a href="kitchens.html">Kitchens</a><a href="bathrooms.html">Bathrooms</a><a href="flooring.html">Flooring</a><a href="mitigation.html">Mitigation</a><a href="commercial.html">Commercial</a></div>
+      <div><h3>Company</h3><a href="projects.html">Projects</a><a href="reviews.html">Reviews</a><a href="service-areas.html">Service Areas</a><a href="es.html" lang="es">Español</a><a href="index.html#estimate-form">Free Estimate</a></div>
+      <div><h3>Contact</h3><a href="tel:+18177845998">(817) 784-5998</a><a href="mailto:lunabestcontractors@gmail.com">lunabestcontractors@gmail.com</a><span>Dallas–Fort Worth, TX</span><span class="footer-hours">${businessHoursEn}</span><a href="privacy.html">Privacy Notice</a></div>
+    </div>
+  </footer>`;
+
+// Audit corrections from December 7, 2026. Each step is idempotent.
+function correctDecember2026(source, file) {
+  let html = source;
+  const spanish = /<html\b[^>]*lang=["']es(?:-[^"']*)?["']/i.test(html);
+  // One canonical Nextdoor business URL (the /pages/ form only redirects).
+  html = html.replaceAll('https://nextdoor.com/pages/luna-general-contractors-grand-prairie-tx/', 'https://nextdoor.com/page/luna-general-contractors-grand-prairie-tx/');
+  // Search results cut titles near 60 characters; keep the brand but shorten it on long titles.
+  html = html.replace(/<title>([^<]*?) \| Luna General Contractors<\/title>/, (all, lead) =>
+    all.length - '<title></title>'.length > 60 ? `<title>${lead} | Luna</title>` : all);
+  if (shortTitles[file]) html = html.replace(/<title>[^<]*<\/title>/, `<title>${shortTitles[file]}</title>`);
+  const description = shortDescriptions[file];
+  if (description) {
+    html = html.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*(")/g, `$1${description}$2`);
+  }
+  if (file === 'gallery.html') html = html.replace(/<footer>\s*<\/footer>/, galleryFooter);
+  html = html.replace(/<footer\b[\s\S]*?<\/footer>/, footer => {
+    if (footer.includes('footer-hours')) return footer;
+    if (spanish && !footer.includes('mailto:')) {
+      footer = footer.replace(/(<a href="tel:\+18177845998">[^<]*<\/a>)/, '$1<a href="mailto:lunabestcontractors@gmail.com">lunabestcontractors@gmail.com</a>');
+    }
+    return footer.replace(/(Dallas–Fort Worth, TX<\/span>)/, `$1<span class="footer-hours">${spanish ? businessHoursEs : businessHoursEn}</span>`);
+  });
+  return html;
+}
 
 // Apply only known audit corrections, preserving authored markup and all imagery.
 // This pass is also run after the full site build so legacy templates cannot undo it.
@@ -60,19 +117,23 @@ export function correctPage(source, file) {
   if (file === 'insurance-claims.html') {
     html = html.replaceAll('href="#damage-documentation">View Damage Documentation', 'href="#service-materials">Review Documentation Guidance');
   }
-  // Google Maps profile verified on November 10, 2026: 5.0 from 39 reviews.
-  html = html.replaceAll('Based on 38 reviews', 'Based on 39 reviews · Checked Nov. 10, 2026')
-    .replaceAll('38 Reviews · View Profile', '39 Reviews · View Profile')
-    .replaceAll('38 reseñas · Ver perfil', '39 reseñas · Ver perfil')
-    .replaceAll('Based on 38 Google reviews', 'Based on 39 Google reviews · Checked Nov. 10, 2026')
-    .replaceAll('Basado en 38 reseñas', 'Basado en 39 reseñas · Verificado el 10 de noviembre de 2026')
-    .replace(/("reviewCount"\s*:\s*)"38"/g, '$1"39"');
+  // Google Maps profile verified on December 7, 2026: 5.0 from 40 reviews.
+  html = html.replaceAll('Based on 39 reviews · Checked Nov. 10, 2026', reviewSummaryEn)
+    .replaceAll('Based on 38 reviews', reviewSummaryEn)
+    .replace(/\b(?:38|39) Reviews · View Profile/g, '40 Reviews · View Profile')
+    .replace(/\b(?:38|39) reseñas · Ver perfil/g, '40 reseñas · Ver perfil')
+    .replaceAll('Based on 39 Google reviews · Checked Nov. 10, 2026', 'Based on 40 Google reviews · Checked Dec. 7, 2026')
+    .replaceAll('Based on 38 Google reviews', 'Based on 40 Google reviews · Checked Dec. 7, 2026')
+    .replaceAll('Basado en 39 reseñas · Verificado el 10 de noviembre de 2026', reviewSummaryEs)
+    .replaceAll('Basado en 38 reseñas', reviewSummaryEs)
+    .replace(/("reviewCount"\s*:\s*)"(?:38|39)"/g, '$1"40"');
   if (file === 'reviews.html') {
     html = html.replaceAll('Source: Google →', 'Open Google profile →')
       .replaceAll('Source: Yelp →', 'Find Luna on Yelp →')
       .replaceAll('View 5 Yelp reviews →', 'Find Luna reviews on Yelp →')
       .replaceAll('View all Google reviews →', 'Open Google profile and reviews →')
-      .replaceAll('Google shows 38 reviews for Luna General Contractors.', 'Google showed 39 reviews for Luna General Contractors when checked on November 10, 2026.')
+      .replaceAll('Google shows 38 reviews for Luna General Contractors.', 'Google showed 40 reviews for Luna General Contractors when checked on December 7, 2026.')
+      .replaceAll('Google showed 39 reviews for Luna General Contractors when checked on November 10, 2026.', 'Google showed 40 reviews for Luna General Contractors when checked on December 7, 2026.')
       .replaceAll('The source button on each card opens the original platform so visitors can verify the current rating and available review text.', 'Google buttons open the business profile; Yelp buttons open a business search. These are platform links, not direct links to individual reviews. Check the platform for the current rating and available review text.');
   }
   html = html.replaceAll('Roof Replacement Cost in Dallas', 'Roof Replacement Cost Factors in Dallas');
@@ -81,7 +142,7 @@ export function correctPage(source, file) {
   }
   html = html.replace(/(href="(?:\.\/|\/)?styles\.css)(?:\?[^"<>]*)?"/g, `$1?v=${auditAssetVersion}"`)
     .replace(/(src="(?:\.\/|\/)?script\.js)(?:\?[^"<>]*)?"/g, `$1?v=${auditAssetVersion}"`);
-  return html;
+  return correctDecember2026(html, file);
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
