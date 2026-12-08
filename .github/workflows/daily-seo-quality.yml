@@ -44,16 +44,10 @@ jobs:
       - name: Run SEO audit tests
         run: python -m unittest -v tests/test_seo_quality_audit.py
 
-      - name: Build expected local SEO output
-        run: |
-          python scripts/enrich_all_local_pages.py
-          python scripts/enrich_local_faqs.py
-          python scripts/update_sitemap_lastmod.py
-
       - name: Run full SEO audit
         id: seo_audit
         continue-on-error: true
-        run: python scripts/seo_quality_audit.py --root . --report seo-audit-report.md --strict
+        run: python scripts/seo_quality_audit.py --root . --report seo-audit-report.md --pages-csv seo-audit-pages.csv --strict
 
       - name: Publish audit summary
         if: always()
@@ -64,8 +58,19 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: seo-quality-audit
-          path: seo-audit-report.md
+          path: |
+            seo-audit-report.md
+            seo-audit-pages.csv
           retention-days: 30
+
+      - name: Build expected local SEO output
+        run: |
+          python scripts/enrich_all_local_pages.py
+          python scripts/enrich_local_faqs.py
+          python scripts/update_sitemap_lastmod.py
+
+      - name: Audit generated local SEO output
+        run: python scripts/seo_quality_audit.py --root . --report seo-audit-generated.md --strict
 
       - name: Fail on critical SEO defects
         if: steps.seo_audit.outcome == 'failure'

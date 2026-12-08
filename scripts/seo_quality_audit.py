@@ -9,12 +9,13 @@ sitemap, checks the corresponding files, and writes a concise Markdown report.
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import json
 import re
 import sys
 import xml.etree.ElementTree as ET
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
@@ -397,6 +398,54 @@ class Auditor:
         self.audit_links()
         self.audit_uniqueness()
 
+    def write_page_inventory(self, destination: Path) -> None:
+        """Write all pages and findings, including a signal for shared copy."""
+        findings_by_page = defaultdict(list)
+        for finding in self.findings:
+            for relative in finding.page.split(", "):
+                findings_by_page[relative].append(f"{finding.severity}: {finding.message}")
+
+        paragraph_counts = Counter()
+        main_paragraphs = {}
+        local_projects = set()
+        for relative, page in self.pages.items():
+            source = page.path.read_text(encoding="utf-8")
+            main = re.search(r"<main(?:\s[^>]*)?>(.*?)</main>", source, re.S | re.I)
+            body = main.group(1) if main else ""
+            if "data-local-project-reference" in body:
+                local_projects.add(relative)
+            paragraphs = [
+                clean(re.sub(r"<[^>]+>", " ", match))
+                for match in re.findall(r"<p(?:\s[^>]*)?>(.*?)</p>", body, re.S | re.I)
+            ]
+            normalized = [p.casefold() for p in paragraphs if len(p.split()) >= 12]
+            main_paragraphs[relative] = normalized
+            paragraph_counts.update(set(normalized))
+
+        with destination.open("w", encoding="utf-8-sig", newline="") as handle:
+            report = csv.writer(handle)
+            report.writerow([
+                "URL", "En sitemap", "Robots", "Canonical", "Título", "H1",
+                "Palabras visibles", "Párrafos principales evaluados",
+                "Párrafos compartidos con al menos otras 9 páginas",
+                "Enlace editorial a proyecto o guía local", "Hallazgos técnicos",
+            ])
+            for relative, page in sorted(self.pages.items()):
+                paragraphs = main_paragraphs[relative]
+                report.writerow([
+                    self.expected_canonical(relative),
+                    "Sí" if relative in self.sitemap_entries else "No",
+                    page.metas.get("robots", ""),
+                    " | ".join(page.canonical),
+                    page.title,
+                    " | ".join(page.heading_values(1)),
+                    page.words,
+                    len(paragraphs),
+                    sum(paragraph_counts[p] >= 10 for p in paragraphs),
+                    "Sí" if relative in local_projects else "",
+                    " | ".join(findings_by_page[relative]),
+                ])
+
     def report(self) -> str:
         critical = [item for item in self.findings if item.severity == "critical"]
         warnings = [item for item in self.findings if item.severity == "warning"]
@@ -427,6 +476,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path("."))
     parser.add_argument("--report", type=Path, default=Path("seo-audit-report.md"))
+    parser.add_argument("--pages-csv", type=Path, help="Write one audit row per page")
     parser.add_argument("--base-url", default=DOMAIN)
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on critical findings")
     return parser.parse_args()
@@ -436,6 +486,8 @@ def main() -> int:
     args = parse_args()
     auditor = Auditor(args.root, args.base_url)
     auditor.run()
+    if args.pages_csv:
+        auditor.write_page_inventory(args.pages_csv)
     report = auditor.report()
     args.report.write_text(report, encoding="utf-8")
     print(report)
