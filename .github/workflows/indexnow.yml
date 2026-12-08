@@ -1,0 +1,61 @@
+name: Notify IndexNow
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    branches: [main]
+    types: [completed]
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the notification script
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/submit_indexnow.py
+            /scripts/reconcile_sitemap.py
+
+      - name: Check out the last accepted inventory
+        uses: actions/checkout@v4
+        with:
+          ref: indexnow-state
+          path: indexnow-state
+
+      - name: Read the published GitHub Pages artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/indexnow-pages
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Notify Bing about changed public pages
+        env:
+          DEPLOYED_AT: ${{ github.event.workflow_run.updated_at }}
+          PAGES_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python3 scripts/submit_indexnow.py "$RUNNER_TEMP/indexnow-pages/artifact.tar" indexnow-state/pages.json
+
+      - name: Save the accepted inventory
+        working-directory: indexnow-state
+        run: |
+          if ! git diff --quiet -- pages.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- pages.json
+            git commit -m "Record published pages processed by IndexNow"
+            git push origin HEAD:refs/heads/indexnow-state
+          fi
