@@ -103,7 +103,7 @@ function card(id,a,slot){
  }
  return `<article class="sg-card${scene?` ${scene.className}`:''}"><figure>${visual}</figure><div class="sg-card-body"><p class="sg-brand">${e(p.brand)}</p><h3>${e(p.name)}</h3><p>${e(p.description)}</p><p class="sg-spec"><strong>Selection check</strong><br>${e(p.selection)}</p><details><summary>Coverage and scope</summary><p>${e(p.coverage)}</p></details><p class="sg-source">${external(p.url,p.linkLabel||'Official reference →')}</p></div></article>`;
 }
-function guide(a){
+function guide(a, hasCuratedRemodelingContent){
  const p=profiles[a.key], ti=a.index%6, ci=Math.floor(a.index/6)%6;
  const topic=(a.key==='water-damage-restoration'&&a.slug?mitigationNotes[a.slug]:null)||p.topics[ti],condition=conditions[ci];
  const title=a.hub?`${p.name}: materials, methods and a clear scope.`:`${p.name} in ${a.city}: planning the work`;
@@ -120,12 +120,12 @@ function guide(a){
  const alt=`DFW portfolio reference for ${p.name.toLowerCase()} planning`;
  return `${start}
 <section class="service-guide service-guide--${['catalog','editorial','technical','showcase'][a.index%4]}" id="service-materials" aria-labelledby="sg-title"><div class="container">
-<header class="sg-heading"><p class="sg-eyebrow">${e(p.name)} / ${e(a.city)}, Texas</p><h2 id="sg-title">${e(title)}</h2><p>${e(intro)}</p></header>
-<div class="sg-brief"><article><h3>${e(topic.title)}</h3><p>${e(topic.text)}</p></article><article><h3>${e(condition.title)}</h3><p>${e(condition.text)}</p></article></div>
+<header class="sg-heading"><p class="sg-eyebrow">${e(p.name)} / ${e(a.city)}, Texas</p><h2 id="sg-title">${e(title)}</h2>${hasCuratedRemodelingContent ? '' : `<p>${e(intro)}</p>`}</header>
+${hasCuratedRemodelingContent ? '' : `<div class="sg-brief"><article><h3>${e(topic.title)}</h3><p>${e(topic.text)}</p></article><article><h3>${e(condition.title)}</h3><p>${e(condition.text)}</p></article></div>`}
 <h3>${a.key==='water-damage-restoration'?'Equipment from a Luna mitigation project':'Compare the components behind the finished work'}</h3><div class="sg-cards">${p.products.map((id,slot)=>card(id,a,slot+1)).join('\n')}</div>${mediaDisclosure}
 ${extra}
 <figure class="sg-photo shared-project-gallery"${substantivePhoto}><img src="${e(p.photo)}" alt="${e(alt)}" width="1188" height="891" loading="lazy" decoding="async"><figcaption><p class="sg-eyebrow">${photoLabel}</p><h3>${e(topic.check)}</h3><p>${e(photoNote)}</p><a href="projects.html">Explore documented project work →</a></figcaption></figure>
-${process}
+${hasCuratedRemodelingContent ? '' : process}
 <div class="sg-faq"><h3>Questions for this project</h3>${scopeFaq}<details><summary>${e(condition.question)}</summary><p>${e(condition.answer)}</p></details><details><summary>What needs to be confirmed before ${e(p.name.toLowerCase())} begins?</summary><p>The written scope should identify the selected products, work boundaries, required trade coordination and approval steps for changes.</p></details><details><summary>Are the listed manufacturers included in every estimate?</summary><p>No. These are references for comparing product categories. Availability, suitability, the exact model and the actual supplier must be confirmed for the property. A reference does not imply certification, stock or a brand affiliation.</p></details></div>
 <p class="sg-note"><strong>Manufacturer coverage:</strong> Terms apply to the exact product and eligible application. Material coverage, complete-system programs and installation workmanship are different obligations. Request the current written warranty and care instructions; a warranty term is not a guaranteed service life.${a.key==='water-damage-restoration'?'':' Generic illustrations are original explanatory artwork, not branded packaging.'}</p>
 <div class="sg-references"><strong>Reference library</strong><div class="sg-links">${p.products.map(id=>{const item=product(id,a.key);return external(item.url,item.referenceLabel||item.brand);}).join('')}</div>${primary}</div>
@@ -176,7 +176,7 @@ for(const a of selectedAssignments){
   if(a.key!=='kitchen-remodeling')throw new Error(`Cards-only replacement is limited to kitchen-remodeling: ${a.file}`);
   html=replaceCityKitchenCards(html,a);
  }else{
-  const section=guide(a);
+  const section=guide(a, html.includes('data-city-remodeling-content'));
   if(html.includes(start)){const from=html.indexOf(start),to=html.indexOf(end,from);if(to<0)throw new Error(`Unclosed guide ${a.file}`);html=html.slice(0,from)+section+html.slice(to+end.length);}
   else if(a.article){html=html.replace(/<section class="local-form/,`${section}\n<section class="local-form`);if(!html.includes(start))html=html.replace('<!-- page-ending:start -->',`${section}\n<!-- page-ending:start -->`);}
   else {
