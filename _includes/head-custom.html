@@ -1,0 +1,5 @@
+{% include head-custom-google-analytics.html %}
+{% comment %}Keep the reference notes accessible without indexing them as service pages.{% endcomment %}
+{% if site.data.reference_pages contains page.url %}
+  <meta name="robots" content="noindex, follow">
+{% endif %}
