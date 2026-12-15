@@ -1,0 +1,55 @@
+/* Roofing and water service pages and homeowner guides */
+main .luna-skip {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  margin-top:.5rem;
+  color:#ffcf55;
+  font-size:1rem;
+  font-weight:700;
+  line-height:1.4;
+  text-decoration:underline;
+  text-underline-offset:.25em;
+}
+.luna-reading,.luna-intro,.luna-local {overflow-wrap:anywhere}
+.luna-reading {background:#fff;color:#182129;padding:clamp(2rem,5vw,4rem) 0}
+.luna-reading .container,.luna-intro .container {max-width:830px}
+.luna-reading h2 {font-size:clamp(1.75rem,3.8vw,2.6rem);line-height:1.1;margin:1.3em 0 .45em;text-wrap:balance}
+.luna-reading .container>h2:first-child {margin-top:0}
+.luna-reading p,.luna-reading li,.luna-local p,.luna-local li {font-size:1.05rem;line-height:1.65}
+.luna-reading p {margin:0 0 1em}
+.luna-reading :is(ul,ol),.luna-local ul {padding-inline-start:1.4rem}
+.luna-reading li,.luna-local li {margin-bottom:.5em}
+.luna-reading li::marker,.luna-local li::marker {color:#946000;font-weight:800}
+.luna-reading a:not(.btn),.luna-local a:not(.btn) {color:#804f00;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.luna-reading a:hover,.luna-local a:hover {text-decoration-thickness:2px}
+.luna-reading .faq {border-top:2px solid #e5a000}
+.luna-reading .faq summary {line-height:1.4}
+.luna-reading .faq p {margin:.75rem 0 0}
+.luna-reading .hero-actions {margin-top:2rem}
+.luna-reading .btn-outline-light {color:#774700}
+.luna-devices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:1.25rem}
+.luna-devices figure {margin:0;min-width:0}
+.luna-devices img {display:block;width:100%;height:auto}
+.luna-devices figcaption {padding:.75rem 0;font-size:1rem;line-height:1.5}
+.luna-local a:focus-visible,.luna-skip:focus-visible {outline:3px solid currentColor;outline-offset:4px}
+.local-hero.luna-intro {min-height:0}
+.luna-intro .container {padding-block:clamp(2.1rem,5vw,4rem)}
+.luna-intro h1 {font-size:clamp(2.25rem,5vw,4.2rem);line-height:1.04;text-wrap:balance}
+.luna-intro .breadcrumbs a {text-decoration:underline;text-underline-offset:.2em}
+.luna-local {margin-bottom:2.25rem}
+.luna-local>.local-grid {margin-top:2rem}
+.luna-local h2 {font-size:clamp(1.85rem,3.5vw,3rem);line-height:1.1}
+.luna-local>p,.luna-local>ul {max-width:78ch}
+.luna-local .local-grid article {min-width:0}
+.luna-local .local-grid article:last-child {background:#f6f5f1;border-top:4px solid #e5a000;padding:clamp(1.2rem,3vw,2rem)}
+.luna-local .local-grid article:last-child h2 {margin-top:0}
+.luna-local .local-grid article:last-child p:last-child {margin-bottom:0}
+.local-hero h1,.trade-hero h1 {overflow-wrap:anywhere}
+@media(max-width:650px){
+  .local-hero .container,.trade-hero .trade-hero-copy {padding-block:2.2rem}
+  .local-hero h1,.trade-hero h1 {font-size:clamp(2.1rem,10.5vw,3.2rem);line-height:1.03}
+  .local-hero p,.trade-hero p {font-size:1rem}
+  .luna-local>.local-grid {gap:1.25rem}
+  .luna-reading .hero-actions .btn,.local-hero .hero-actions .btn {white-space:normal;text-align:center;max-width:100%}
+}
