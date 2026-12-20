@@ -5,6 +5,14 @@ import {fileURLToPath} from 'node:url';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const manifest=JSON.parse(await readFile(resolve(root,'content/page-owned-imagery.json'),'utf8'));
+const photos=JSON.parse(await readFile(resolve(root,'content/page-job-photos.json'),'utf8'));
+for(const [file,items] of Object.entries(photos)){
+  for(const photo of items){
+    const slot=manifest[file].images.find(image=>image.slot===photo.slot);
+    if(!slot || slot.job_photo || !photo.job_photo)throw new Error('Invalid photo slot on '+file);
+    Object.assign(slot,photo);
+  }
+}
 const plain=text=>text.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim();
 const hasShortServiceCityCaption=(value,city)=>{
   const normalizedValue=value.replace(/[\u2010-\u2015]/g,'-');
@@ -29,7 +37,9 @@ for(const [file,entry] of Object.entries(manifest)){
     if(/<figure\b[^>]*(?:\bhidden\b|\baria-hidden="true")/i.test(figure))throw new Error(`Gallery fallback is hidden: ${file}: ${slot}`);
     const caption=figure.match(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/i)?.[1];
     const value=plain(caption||''),city=entry.city||'Dallas-Fort Worth';
-    if(value.length>100||!hasShortServiceCityCaption(value,city))throw new Error(`Gallery caption must be short subject + city: ${file}: ${value}`);
+    if(expectedImage.job_photo && (!figure.includes('data-luna-job-photo="true"') || value!==expectedImage.caption))
+      throw new Error('Project photo attribution mismatch on '+file);
+    if(value.length>100||(!expectedImage.job_photo && !hasShortServiceCityCaption(value,city)))throw new Error(`Gallery caption must be short subject + city: ${file}: ${value}`);
     if(/generated planning|original category|model appearance|not a|completed.project evidence/i.test(value))throw new Error(`Retired gallery caption boilerplate: ${file}`);
     if(!figure.match(/<img\b[^>]*\balt="[^"]+"/i))throw new Error(`Gallery needs factual alt text: ${file}: ${slot}`);
   }

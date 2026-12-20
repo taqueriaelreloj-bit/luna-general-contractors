@@ -183,7 +183,9 @@ def render_gallery(entry,images,genuine=(),language='en'):
   # The button's aria-label already names the action. Avoid an additional
   # absolutely positioned screen-reader span: five such spans in the mobile
   # horizontal track can enlarge the document's scroll width in Chromium.
-  cards.append(f'<figure class="page-owned-gallery__item" data-representative-generated-illustration="true" data-page-owned-slot="{slot}"><button class="page-owned-gallery__thumbnail" type="button" data-page-owned-gallery-thumbnail="true" aria-current="{str(i["slot"]==1).lower()}" aria-label="{strings["view"]} {esc(caption)}"><img data-page-owned-gallery-image="true" src="{esc(i["src"])}" alt="{esc(alt)}" width="{int(i["width"])}" height="{int(i["height"])}" loading="lazy" decoding="async"></button><figcaption>{esc(caption)}</figcaption></figure>')
+  marker='data-luna-job-photo="true"' if i.get('job_photo') else 'data-representative-generated-illustration="true"'
+  aspect=' style="aspect-ratio:9/16"' if i.get('job_photo') else ''
+  cards.append(f'<figure class="page-owned-gallery__item" {marker} data-page-owned-slot="{slot}"><button class="page-owned-gallery__thumbnail"{aspect} type="button" data-page-owned-gallery-thumbnail="true" aria-current="{str(i["slot"]==1).lower()}" aria-label="{strings["view"]} {esc(caption)}"><img data-page-owned-gallery-image="true" src="{esc(i["src"])}" alt="{esc(alt)}" width="{int(i["width"])}" height="{int(i["height"])}" loading="lazy" decoding="async"></button><figcaption>{esc(caption)}</figcaption></figure>')
  controls=f'<div class="page-owned-gallery__controls" data-page-owned-gallery-controls hidden><span class="page-owned-gallery__status" data-page-owned-gallery-status aria-live="polite">{strings["image"]} 1 {"de" if language=="es" else "of"} 5</span><a class="page-owned-gallery__all-link" href="gallery.html" data-page-owned-gallery-all>{strings["all"]}</a><button class="page-owned-gallery__control" type="button" data-page-owned-gallery-previous aria-label="{strings["show_previous"]}" disabled>{strings["previous"]}</button><button class="page-owned-gallery__control" type="button" data-page-owned-gallery-next aria-label="{strings["show_next"]}">{strings["next"]}</button></div>'
  return START+'<section class="page-owned-gallery container"'+gallery_id+' data-page-owned-gallery="true" data-page-owned-imagery="true" aria-labelledby="page-owned-gallery-title"><h2 class="page-owned-gallery__heading" id="page-owned-gallery-title">'+html.escape(heading)+'</h2><div class="page-owned-gallery__track" data-page-owned-gallery-track>'+''.join(cards+list(genuine))+'</div>'+controls+'</section>'+END
 
@@ -344,6 +346,7 @@ def keep_genuine(markup):
  genuine=[]
  for f in FIGURE.findall(markup):
   if any(x in f for x in ['data-media-kind="genuine-portfolio-photo"','data-media-kind="portfolio-photo"','data-substantive-scene="portfolio-photo"']):raise ValueError('Unremoved work-photo figure: confirm asset inventory before proceeding')
+  elif 'data-luna-job-photo="true"' in f:continue
   elif 'representative-illustration' not in f and 'data-representative-generated-illustration="true"' not in f:raise ValueError('Unclassified figure in replaceable gallery')
  return genuine
 
@@ -684,6 +687,9 @@ def concise_image_text(text,entry,page):
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]);ap.add_argument('--manifest',type=Path);ap.add_argument('--photo-manifest',type=Path);ap.add_argument('--removal-log',type=Path);ap.add_argument('--page-offset',type=int,default=0);ap.add_argument('--page-limit',type=int);g=ap.add_mutually_exclusive_group();g.add_argument('--apply',action='store_true');g.add_argument('--check',action='store_true');args=ap.parse_args()
  root=args.root.resolve();manifest=args.manifest or root/'content/page-owned-imagery.json';data=json.loads(manifest.read_text(encoding='utf-8'));prepared=[];held=[];removals=[]
+ if manifest.resolve() == (root/'content/page-owned-imagery.json').resolve():
+  from job_photos import apply_photos
+  apply_photos(root,data)
  photo_manifest=args.photo_manifest or root/'content/real-job-photo-placements.json'
  photo_data=json.loads(photo_manifest.read_text(encoding='utf-8'));assets=set(photo_data if isinstance(photo_data,list) else photo_data['assets'])
  reasons={} if isinstance(photo_data,list) else photo_data.get('reasons',{})
@@ -702,7 +708,7 @@ def main():
    imgs=entry['images']
    if len(imgs)!=5 or {i['slot'] for i in imgs}!={1,2,3,4,5} or len({i['src'] for i in imgs})!=5:raise ValueError('Invalid five-slot assignment '+page)
    for i in imgs:
-    if not i['src'].startswith('assets/images/illustrations/') or '..' in Path(i['src']).parts or not (root/i['src']).is_file():raise ValueError('Unsafe/missing asset '+i['src'])
+    if not i['src'].startswith('assets/images/project-photos/work-stills/' if i.get('job_photo') else 'assets/images/illustrations/') or '..' in Path(i['src']).parts or not (root/i['src']).is_file():raise ValueError('Unsafe/missing asset '+i['src'])
     if not isinstance(i['width'],int) or not isinstance(i['height'],int) or min(i['width'],i['height'])<1:raise ValueError('Invalid dimensions')
    after=transform(stripped,entry,page)
    if transform(after,entry,page)!=after:raise ValueError('Non-idempotent output '+page)

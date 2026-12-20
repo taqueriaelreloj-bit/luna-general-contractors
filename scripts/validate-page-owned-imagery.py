@@ -1,4 +1,4 @@
-"""Validate generated-only page placements without changing any source file."""
+"""Validate single-page image placements without changing any source file."""
 import json,re,struct,hashlib,sys
 from pathlib import Path
 from collections import defaultdict
@@ -20,6 +20,16 @@ class Images(HTMLParser):
 def dimensions(path):
  b=path.read_bytes()
  if b.startswith(b'\x89PNG\r\n\x1a\n'):return struct.unpack('>II',b[16:24])
+ if b.startswith(b'\xff\xd8'):
+  offset=2
+  while offset+9<=len(b) and b[offset]==255:
+   marker=b[offset+1]
+   size=int.from_bytes(b[offset+2:offset+4],'big')
+   if size<2 or offset+2+size>len(b) or marker in (0xda,0xd9):break
+   if marker in (0xc0,0xc1,0xc2) and size>=8:
+    height,width=struct.unpack_from('>HH',b,offset+5)
+    return width,height
+   offset+=2+size
  if b[:4]==b'RIFF' and b[8:12]==b'WEBP':
   if b[12:16]==b'VP8 ':return (int.from_bytes(b[26:28],'little')&16383,int.from_bytes(b[28:30],'little')&16383)
   if b[12:16]==b'VP8X':return (1+int.from_bytes(b[24:27],'little'),1+int.from_bytes(b[27:30],'little'))
@@ -62,6 +72,8 @@ def gallery_errors(page,entry,body):
  return errors
 def main():
  data=json.loads((ROOT/'content/page-owned-imagery.json').read_text(encoding='utf-8'));photo_data=json.loads((ROOT/'content/real-job-photo-placements.json').read_text(encoding='utf-8'));photos=photo_data if isinstance(photo_data,list) else photo_data['assets'];owners=defaultdict(set);assigned={};content_owners=defaultdict(set);errors=[]
+ from job_photos import apply_photos
+ apply_photos(ROOT,data)
  for page,e in data.items():
   h=(ROOT/page).read_text(encoding='utf-8');parser=Images();parser.feed(h);srcs={i.get('src') for i in parser.items}
   if len(re.findall(r'<link rel="stylesheet" href="page-owned-imagery\.css(?:\?v=[^"]+)?">',h))!=1:
