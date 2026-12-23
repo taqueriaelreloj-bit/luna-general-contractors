@@ -64,7 +64,7 @@ const formCopy = isSpanishPage
       preparing: "Preparando sus fotos y solicitud...",
       sending: "Enviando...",
       sendingRequest: "Enviando su solicitud...",
-      success: "¡Gracias! Su solicitud y sus fotos se enviaron correctamente. Nos comunicaremos pronto.",
+      success: "¡Gracias! Su solicitud se envió correctamente. Nos comunicaremos pronto.",
       error: "No pudimos enviar su solicitud. Intente con menos fotos o llame al (817) 784-5998."
     }
   : {
@@ -76,7 +76,7 @@ const formCopy = isSpanishPage
       preparing: "Preparing your photos and request...",
       sending: "Sending...",
       sendingRequest: "Sending your request...",
-      success: "Thank you! Your estimate request and photos were sent successfully. We will contact you soon.",
+      success: "Thank you! Your estimate request was sent successfully. We will contact you soon.",
       error: "We could not send your request. Try fewer photos, or call (817) 784-5998."
     };
 const isHomePage =
@@ -206,9 +206,9 @@ document.querySelectorAll('a[href^="mailto:"]').forEach((link) => {
   link.setAttribute("href", isPrivacyPage ? "index.html#estimate-form" : "#estimate-form");
   link.removeAttribute("target");
   if (/send email|email|lunabestcontractors/i.test(link.textContent)) {
-    link.textContent = "Request Online";
+    link.textContent = isSpanishPage ? "Solicitar en línea" : "Request Online";
   }
-  link.setAttribute("aria-label", "Open the online estimate form");
+  link.setAttribute("aria-label", isSpanishPage ? "Abrir el formulario de estimado" : "Open the online estimate form");
 });
 
 menuToggle?.addEventListener("click", () => {
@@ -230,7 +230,8 @@ document.querySelectorAll(".service-card").forEach((card) => {
   card.classList.add("clickable-card");
   card.setAttribute("role", "link");
   card.setAttribute("tabindex", "0");
-  card.setAttribute("aria-label", `Open ${card.querySelector("h3")?.textContent || "service"} page`);
+  const service = card.querySelector("h3")?.textContent;
+  card.setAttribute("aria-label", isSpanishPage ? `Abrir ${service || "servicio"}` : `Open ${service || "service"} page`);
 
   const openServicePage = () => {
     countLunaLinkClick(destination);
@@ -282,10 +283,14 @@ document.querySelectorAll("[data-page-owned-gallery]").forEach((gallery) => {
     if (status) status.textContent = galleryIsSpanish
       ? `Imagen ${activeIndex + 1} de ${items.length}`
       : `Image ${activeIndex + 1} of ${items.length}`;
-    if (shouldScroll) thumbnails[activeIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    if (shouldScroll) thumbnails[activeIndex].scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "nearest", inline: "center"
+    });
   };
 
   thumbnails.forEach((thumbnail, index) => {
+    thumbnail.addEventListener("focus", () => selectThumbnail(index));
     thumbnail.addEventListener("click", () => selectThumbnail(index, true));
   });
   previousButton.addEventListener("click", () => selectThumbnail(activeIndex - 1, true));
@@ -307,6 +312,9 @@ document.querySelectorAll("[data-page-owned-gallery]").forEach((gallery) => {
     if (event.key === "End") {
       event.preventDefault();
       selectThumbnail(items.length - 1, true);
+    }
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      thumbnails[activeIndex].focus({ preventScroll: true });
     }
   });
   selectThumbnail(0);
@@ -444,7 +452,6 @@ if (generalGallery) {
         let lightboxIndex = -1;
         const closeLightbox = () => {
           if (supportsLightbox && lightbox.open) lightbox.close();
-          lightboxIndex = -1;
         };
         const updateLightbox = () => {
           if (!supportsLightbox || lightboxIndex < 0 || lightboxIndex >= filteredRecords.length) return;
@@ -524,6 +531,13 @@ if (generalGallery) {
         });
         if (supportsLightbox) {
           lightboxClose.addEventListener("click", closeLightbox);
+          lightbox.addEventListener("close", () => {
+            if (lightbox.open) return;
+            const current = results.querySelector(`[data-general-gallery-open="${lightboxIndex}"]`);
+            lightboxIndex = -1;
+            current?.focus({ preventScroll: true });
+            current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+          });
           lightboxPrevious.addEventListener("click", () => moveLightbox(-1));
           lightboxNext.addEventListener("click", () => moveLightbox(1));
           lightbox.addEventListener("click", (event) => {
@@ -532,8 +546,8 @@ if (generalGallery) {
           lightbox.addEventListener("keydown", (event) => {
             if (event.key === "ArrowLeft") { event.preventDefault(); moveLightbox(-1); }
             else if (event.key === "ArrowRight") { event.preventDefault(); moveLightbox(1); }
-            else if (event.key === "Home") { event.preventDefault(); openLightbox(0); }
-            else if (event.key === "End") { event.preventDefault(); openLightbox(filteredRecords.length - 1); }
+            else if (event.key === "Home") { event.preventDefault(); moveLightbox(-lightboxIndex); }
+            else if (event.key === "End") { event.preventDefault(); moveLightbox(filteredRecords.length - 1 - lightboxIndex); }
           });
         }
         render();

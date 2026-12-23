@@ -601,6 +601,34 @@ def strip_real_photos(text,assets,file):
  return result,log
 
 
+# Keep the lighter homepage thumbnails paired with their full-size originals.
+HOME_SCENES={
+ 'assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp': ("Gabled roof and stone entry", "assets/media/luna-exterior-small.webp", None),
+ 'assets/images/illustrations/interior-services-local-batch-v1/01-whole-home-living-dining-remodel.webp': ("Open living and dining room", "assets/media/luna-living.webp", "Open living and dining room with a fireplace, light seating and wood floors."),
+ 'assets/images/illustrations/exterior-services-local-batch-v1/concrete-patio-drainage-01.webp': ("Patio and drainage", "assets/media/luna-patio.webp", "Concrete patio and drainage along the edge of the yard."),
+ 'assets/images/illustrations/page-owned/home/home-scene-04.webp': ("Entry steps and landscape", None, None),
+ 'assets/images/illustrations/page-owned/home/home-scene-05.webp': ("Living room with a fireplace", None, None),
+ 'assets/images/illustrations/page-owned/es/es-scene-01.webp': ("Cocina con isla", None, None),
+ 'assets/images/illustrations/page-owned/es/es-scene-02.webp': ("Regadera con banco", None, None),
+ 'assets/images/illustrations/page-owned/es/es-scene-03.webp': ("Patio techado", None, None),
+ 'assets/images/illustrations/page-owned/es/es-scene-04.webp': ("Preparación de paneles de yeso", None, None),
+ 'assets/images/illustrations/page-owned/es/es-scene-05.webp': ("Gabinetes con banco integrado", None, None),
+}
+
+def home_thumbnails(text,page):
+ if page not in ('index.html','es.html'):return text
+ def update(match):
+  figure=match.group()
+  if 'data-page-owned-gallery-image="true"' not in figure:return figure
+  src=SRC.findall(figure)
+  if len(src)!=1 or src[0] not in HOME_SCENES:return figure
+  caption,small,alt=HOME_SCENES[src[0]]
+  if small:
+   figure=re.sub(r'(<img\b[^>]*?data-page-owned-gallery-image="true")(?: srcset="[^"]*")?',lambda m:m[1]+' srcset="'+small+'"',figure,count=1)
+  if alt:figure=re.sub(r'(<img\b[^>]*\balt=")[^"]*',lambda m:m[1]+html.escape(alt,quote=True),figure,count=1)
+  return re.sub(r'<figcaption\b[^>]*>.*?</figcaption>','<figcaption>'+html.escape(caption)+'</figcaption>',figure,flags=re.S)
+ return FIGURE.sub(update,text)
+
 def concise_image_text(text,entry,page):
  text=re.sub(r'(src=["\']script\.js)(?:\?[^"\']*)?(["\'])',r'\1?v=20261026-mobile-cta-1\2',text)
  text=re.sub(r'(href=["\']styles\.css)(?:\?[^"\']*)?(["\'])',r'\1?v=20261026-compact-lead-1\2',text)
@@ -630,6 +658,7 @@ def concise_image_text(text,entry,page):
   figure=re.sub(r'(<img\b[^>]*\balt=")[^"]*',lambda m:m[1]+alt,figure,count=1)
   return figure
  text=FIGURE.sub(short_figure,text)
+ text=home_thumbnails(text,page)
  text=re.sub(r'<p class="sg-note sg-note--generated-media">.*?</p>','',text,flags=re.S)
  text=re.sub(r'<p\b[^>]*>\s*Generated planning illustrations\s*</p>','',text,flags=re.S)
  text=re.sub(r'<p>Generated illustrations support[^<]+</p>','',text)

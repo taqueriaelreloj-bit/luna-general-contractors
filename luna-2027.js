@@ -16,6 +16,37 @@
     const phone = one('.header-call a[href^="tel:"]', header);
     if (!nav || !services || !toggle || !trades || !lang || !phone) return;
     const topbar = nav.parentElement;
+    const alternate = one('link[rel="alternate"][hreflang="' + copy('es-US','en-US') + '"]');
+    if (alternate) lang.href = new URL(alternate.href).pathname;
+    if (one('#espanol[lang="es"]')) lang.href = '#espanol';
+    if (spanish && !document.body.classList.contains('luna-home')) {
+      const brand = one('.brand', header);
+      brand.href = 'es.html';
+      brand.setAttribute('aria-label', 'Luna General Contractors · Inicio');
+      nav.setAttribute('aria-label', 'Navegación principal');
+      lang.lang = 'en';
+      lang.textContent = 'English';
+      services.href = 'es.html#servicios';
+      const links = {
+        'projects.html':['Proyectos','es.html#caso-mansfield'],
+        'reviews.html':['Reseñas','es.html#reviews'],
+        'index.html#about':['Nosotros','es.html#proyectos'],
+        'service-areas.html':['Cobertura','service-areas.html'],
+        'articles.html':['Recursos','articles.html']
+      };
+      for (const a of nav.querySelectorAll('a')) {
+        const item = links[a.getAttribute('href')];
+        if (item) [a.textContent, a.href] = item;
+      }
+      trades.setAttribute('aria-label','Servicios en inglés');
+      const labels = {roofing:'Techos', mitigation:'Daños por agua', 'insurance-claims':'Reclamos de seguro',
+        kitchens:'Cocinas', bathrooms:'Baños', flooring:'Pisos', painting:'Pintura', drywall:'Paneles de yeso',
+        siding:'Revestimiento exterior', carpentry:'Carpintería', fencing:'Cercas', commercial:'Comercial'};
+      for (const a of trades.querySelectorAll('a')) {
+        const label = labels[a.getAttribute('href').split('.')[0]];
+        if (label) a.textContent = label;
+      }
+    }
     const group = document.createElement('details');
     group.className = 'luna-trades';
     const summary = document.createElement('summary');
@@ -28,7 +59,11 @@
     const resources = nav.querySelector('a[href$="articles.html"]');
     if (resources) one('.trade-bar-inner', trades).append(resources);
     nav.querySelector('a[href="index.html"]')?.remove();
-    nav.querySelector('a[href$="#estimate-form"]')?.remove();
+    const estimate = nav.querySelector('a[href$="#estimate-form"]') || document.createElement('a');
+    estimate.href = one('#estimate-form') ? '#estimate-form' : copy('index.html','es.html') + '#estimate-form';
+    estimate.textContent = copy('Free estimate', 'Estimado gratis');
+    estimate.className = 'luna-estimate';
+    nav.append(estimate);
     const areas = one('a[href$="service-areas.html"]', nav);
     if (areas && !spanish) areas.textContent = 'Service areas';
     nav.id = 'main-nav';
@@ -73,6 +108,17 @@
     if (frame.complete && !frame.naturalWidth) fallback();
     const small = spanish ? [] : [null, '/assets/media/luna-living.webp', '/assets/media/luna-patio.webp'];
     const count = one('.luna-count', controls);
+    count.setAttribute('aria-hidden','true');
+    count.removeAttribute('aria-live');
+    const status = document.createElement('span');
+    status.className = 'sr-only';
+    status.setAttribute('role', 'status');
+    const announce = n => {
+      status.textContent = copy('Image ', 'Imagen ') + (n + 1) + copy(' of ', ' de ') + slides.length;
+    };
+    announce(0);
+    controls.append(status);
+    slides.forEach(slide => slide.addEventListener('error', () => slide.removeAttribute('srcset'), { once:true }));
     let current = 0;
     let pending = 0;
     function step(shift) {
@@ -90,6 +136,7 @@
         frame.alt = slide.alt;
         one('b', count).textContent = String(requested + 1).padStart(2, '0');
         count.style.setProperty('--progress', (requested + 1) / slides.length);
+        announce(requested);
         controls.removeAttribute('aria-busy');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
           frame.animate([{opacity:.62},{opacity:1}], {duration:350, easing:'ease-out'});
@@ -136,16 +183,34 @@
       index = (n + photos.length) % photos.length;
       const photo = photos[index];
       const full = one('img', dialog);
-      full.src = photo.currentSrc || photo.src;
+      full.src = photo.src;
       full.alt = photo.alt;
       const isConcept = photo.closest('[data-representative-generated-illustration="true"]') || photo.src.includes('/illustrations/');
       const caption = isConcept ? copy('Design inspiration', 'Idea de diseño') : (photo.closest('figure')?.querySelector('figcaption')?.textContent || photo.alt);
-      one('output', dialog).textContent = (index + 1) + ' / ' + photos.length + '   ·   ' + caption;
+      const output = one('output', dialog);
+      output.textContent = (index + 1) + ' / ' + photos.length + '   ·   ' + caption;
+      if (photo.alt && photo.alt !== caption) {
+        const description = document.createElement('span');
+        description.className = 'sr-only';
+        description.textContent = '. ' + photo.alt;
+        output.append(description);
+      }
     }
-    photos.forEach((photo,n) => photo.closest('button').addEventListener('click', () => {
-      display(n);
-      dialog.showModal();
-    }));
+    photos.forEach((photo,n) => {
+      const thumb = photo.closest('button');
+      thumb.setAttribute('aria-label', copy('Enlarge image ', 'Ampliar imagen ') +
+        (n + 1) + copy(' of ', ' de ') + photos.length + ', ' + photo.alt);
+      thumb.setAttribute('aria-haspopup', 'dialog');
+      thumb.addEventListener('click', () => {
+        display(n);
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('close', () => {
+      const selected = photos[index].closest('button');
+      selected.focus({preventScroll:true});
+      selected.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
     prev.onclick = () => display(index - 1);
     next.onclick = () => display(index + 1);
     exit.onclick = () => dialog.close();
@@ -164,9 +229,15 @@
     }
     if (spanish) {
       const directoryTitle = one('#directorio-luna > summary');
-      if (directoryTitle) directoryTitle.textContent = 'Ver ciudades y servicios en inglés';
+      if (directoryTitle) {
+        directoryTitle.lang = 'es';
+        directoryTitle.textContent = 'Ver ciudades y servicios en inglés';
+      }
       const label = one('label[for="directory-query"]');
-      if (label) label.textContent = 'Busque en inglés por ciudad, servicio o tema';
+      if (label) {
+        label.lang = 'es';
+        label.textContent = 'Busque en inglés por ciudad, servicio o tema';
+      }
     }
     navigation();
     slideshow();

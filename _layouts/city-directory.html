@@ -1,15 +1,15 @@
 {%- capture directory_head -%}
 <link rel="stylesheet" href="/city-service-directory.css">
 <script src="/city-service-directory.js" defer></script>
-<link rel="stylesheet" href="/luna-2027.css?v=1">
-<script src="/luna-2027.js?v=1" defer></script>
+<link rel="stylesheet" href="/luna-2027.css?v=2">
+<script src="/luna-2027.js?v=2" defer></script>
 </head>
 {%- endcapture -%}
 {%- capture directory_footer -%}
 </footer>
 {% include city-service-directory.html %}
 {%- endcapture -%}
-{%- assign article = content -%}
+{%- assign article = content | replace_first: 'src="script.js?v=', 'src="script.js?rev=20261223-2&amp;v=' -%}
 {%- assign slug = page.path | split: '/' | last -%}
 {%- assign tip = site.data.project_questions[slug] -%}
 {%- if tip -%}
@@ -29,6 +29,6 @@
 </section>
 {{ insertion }}
   {%- endcapture -%}
-  {%- assign article = content | replace_first: insertion, question -%}
+  {%- assign article = article | replace_first: insertion, question -%}
 {%- endif -%}
 {{ article | replace_first: '</head>', directory_head | replace_first: '</footer>', directory_footer }}
