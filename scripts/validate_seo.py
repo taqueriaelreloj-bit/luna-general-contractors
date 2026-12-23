@@ -154,6 +154,62 @@ def validate_robots(path: Path) -> list[str]:
     return errors
 
 
+def validate_page_copy(urls: list[str]) -> list[str]:
+    """Check editorial copy independently of titles, contact blocks and city names."""
+    from collections import Counter
+    from html import unescape
+
+    names = {url.removeprefix(DOMAIN + "/") or "index.html" for url in urls}
+    answers = json.loads((ROOT / "_data/project_questions.json").read_text(encoding="utf-8"))
+    cities = {p.removesuffix("-roofing.html") for p in names if p.endswith("-roofing.html")}
+    cities.update({"addison", "aledo", "benbrook", "denton", "flower-mound", "highland-village", "weatherford"})
+    pattern = "|".join(city.replace("-", "[ -]") for city in sorted(cities, key=len, reverse=True))
+    city_re = re.compile(r"\b(?:" + pattern + r")\b", re.I)
+    exclude = re.compile(
+        r"<!-- page-lead-layout:start -->.*?<!-- page-lead-layout:end -->"
+        r"|<(nav|form|script|style|svg)\b[^>]*>.*?</\1>", re.S | re.I
+    )
+
+    def normalize(text: str) -> str:
+        text = unescape(re.sub(r"<[^>]*>", " ", text)).lower()
+        return re.sub(r"[^a-z0-9]+", " ", city_re.sub("city", text)).strip()
+
+    errors = []
+    layout = (ROOT / "_layouts/city-directory.html").read_text(encoding="utf-8")
+    if "site.data.project_questions" not in layout or "tip.answer" not in layout:
+        errors.append("City layout does not render project questions")
+    for field in ("question", "answer"):
+        copy = [normalize(item[field]) for item in answers.values()]
+        if len(copy) != len(set(copy)) or "" in copy:
+            errors.append(f"Empty or duplicate project {field}")
+    passages = {}
+    counts = Counter()
+    for name in sorted(names):
+        path = ROOT / name
+        if path.parent != ROOT or not path.is_file():
+            errors.append(f"{name}: missing source file")
+            continue
+        source = path.read_text(encoding="utf-8")
+        match = re.search(r"<main\b[^>]*>(.*?)</main>", source, re.S | re.I)
+        if not match:
+            errors.append(f"{name}: no main content")
+            continue
+        body = exclude.sub("", match.group(1))
+        items = {normalize(m[2]) for m in re.finditer(r"<(p|li|h[23]|summary)\b[^>]*>(.*?)</\1>", body, re.S | re.I)}
+        if name in answers:
+            if "layout: city-directory" not in source[:80]:
+                errors.append(f"{name}: missing layout for project answer")
+            items.add(normalize(answers[name]["answer"]))
+        passages[name] = {s for s in items if len(s.split()) >= 12}
+        counts.update(passages[name])
+    for name, items in passages.items():
+        if not any(counts[item] == 1 for item in items):
+            errors.append(f"{name}: needs a distinct passage of at least 12 words beyond city substitutions")
+    if not errors:
+        print(f"Original copy verified on {len(passages)} URLs with {len(names & answers.keys())} project answers.")
+    return errors
+
+
 def main() -> int:
     manifest = ROOT / "seo-generated-manifest.txt"
     if not manifest.exists():
@@ -191,6 +247,7 @@ def main() -> int:
             for node in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')
             if node.text
         ]
+        failures.extend(validate_page_copy(locs))
         if len(locs) != len(set(locs)):
             failures.append("sitemap.xml: duplicate URLs found")
         for filename in generated:
