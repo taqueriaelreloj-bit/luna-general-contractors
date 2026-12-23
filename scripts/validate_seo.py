@@ -183,8 +183,8 @@ def validate_page_copy(urls: list[str]) -> list[str]:
         errors.append("City layout does not render the individual openings")
     for name in sorted((openings.keys() | answers.keys()) - names):
         errors.append(f"{name}: editorial copy has no sitemap URL")
-    local = {name for name in names if name.removesuffix(".html") in cities
-             or name.startswith(tuple(city + "-" for city in cities))}
+    prefixes = tuple(city + "-" for city in cities)
+    local = {name for name in names if name.removesuffix(".html") in cities or name.startswith(prefixes)}
     for name in sorted(local - answers.keys()):
         errors.append(f"{name}: missing local project question")
     for name in sorted(openings.keys() - local):
@@ -236,6 +236,12 @@ def validate_page_copy(urls: list[str]) -> list[str]:
     for name, items in passages.items():
         if sum(counts[item] == 1 for item in items) < 2:
             errors.append(f"{name}: needs two distinct passages of at least 12 words beyond city substitutions")
+    # Report shared phrases separately: necessary product names can legitimately recur.
+    phrases = Counter()
+    for lead in introductions:
+        words = lead.split()
+        phrases.update({tuple(words[i:i+7]) for i in range(len(words) - 6)})
+    print(f"Seven-word sequences shared across local introductions: {sum(n > 1 for n in phrases.values())}.")
     if not errors:
         print(f"Two or more distinct passages verified on {len(passages)} URLs, "
               f"with {len(introductions)} distinct local introductions and {len(names & answers.keys())} project answers.")

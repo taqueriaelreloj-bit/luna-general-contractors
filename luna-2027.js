@@ -228,6 +228,16 @@
         output.append(description);
       }
     }
+    const cover = one('.luna-cover');
+    if (cover) {
+      cover.setAttribute('aria-haspopup', 'dialog');
+      cover.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        display(0);
+        dialog.showModal();
+      });
+    }
     photos.forEach((photo,n) => {
       const thumb = photo.closest('button');
       thumb.setAttribute('aria-label', copy('Enlarge image ', 'Ampliar imagen ') +
