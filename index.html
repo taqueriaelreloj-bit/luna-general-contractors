@@ -19,7 +19,7 @@ layout: city-directory
   <link rel="alternate" hreflang="en-US" href="https://lunageneralcontractors.com/" />
   <link rel="alternate" hreflang="es-US" href="https://lunageneralcontractors.com/es.html" />
   <link rel="alternate" hreflang="x-default" href="https://lunageneralcontractors.com/" />
-  <link rel="preload" as="image" href="assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp" fetchpriority="high" />
+  <link rel="preload" as="image" imagesrcset="assets/media/luna-exterior-small.webp 1152w, assets/media/luna-exterior.webp 1672w" imagesizes="100vw" href="assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp" fetchpriority="high" />
   <link rel="icon" href="https://lunageneralcontractors.com/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
   <link rel="shortcut icon" href="https://lunageneralcontractors.com/favicon.svg?v=2" type="image/svg+xml" />
 
@@ -297,7 +297,7 @@ layout: city-directory
 <link rel="stylesheet" href="luna-social.css?v=20261117-1">
 </head>
 
-<body class="complete-page">
+<body class="complete-page luna-home">
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
@@ -326,95 +326,85 @@ layout: city-directory
 
   <header class="site-header" id="home">
     <div class="topbar container">
-      <a class="brand" href="#home" aria-label="Luna General Contractors home">
+      <a class="brand" href="#home" aria-label="Luna General Contractors · Home">
         <span class="brand-moon" aria-hidden="true"></span>
-        <span class="brand-copy">
-          <strong>LUNA</strong>
-          <small>GENERAL CONTRACTORS</small>
-          <em>Roofing • Remodeling • Restoration</em>
-        </span>
+        <span class="brand-copy"><strong>LUNA</strong><small>GENERAL CONTRACTORS</small></span>
       </a>
-
-      <button class="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-nav">
+      <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
         <span></span><span></span><span></span>
       </button>
-
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-        <a class="active" href="#home">Home</a>
         <a href="#services">Services</a>
-        <a href="#roofing">Roofing</a>
-        <a href="#mitigation">Mitigation</a>
-        <a href="#claims">Insurance Claims</a>
         <a href="projects.html">Projects</a>
         <a href="reviews.html">Reviews</a>
         <a href="#about">About</a>
-        <a href="service-areas.html">Service Areas</a>
-        <a href="articles.html">Resources</a>
+        <a href="service-areas.html">Service areas</a>
         <a class="language-link" href="es.html" lang="es">Español</a>
-        <a href="#contact">Contact</a>
       </nav>
-
-      <div class="header-call">
-        <small>Call Now for a Free Estimate</small>
-        <a href="tel:+18177845998"><svg class="inline-icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg> (817) 784-5998</a>
-        <span>English · <a class="language-inline" href="es.html" lang="es">Español</a></span>
-      </div>
+      <div class="header-call"><a href="tel:+18177845998" aria-label="Call (817) 784-5998">(817) 784-5998</a></div>
     </div>
-    <nav class="trade-bar" aria-label="Trade pages"><div class="trade-bar-inner"><a href="roofing.html">Roofing</a><a href="mitigation.html">Mitigation</a><a href="insurance-claims.html">Insurance Claims</a><a href="kitchens.html">Kitchen</a><a href="bathrooms.html">Bathroom</a><a href="flooring.html">Flooring</a><a href="painting.html">Painting</a><a href="drywall.html">Drywall</a><a href="siding.html">Siding</a><a href="carpentry.html">Carpentry</a><a href="fencing.html">Fencing</a><a href="commercial.html">Commercial</a></div></nav>
+    <nav class="trade-bar" aria-label="Trade pages">
+      <div class="trade-bar-inner">
+        <a href="roofing.html">Roofing</a>
+        <a href="mitigation.html">Water mitigation</a>
+        <a href="insurance-claims.html">Insurance claims</a>
+        <a href="kitchens.html">Kitchens</a>
+        <a href="bathrooms.html">Bathrooms</a>
+        <a href="flooring.html">Flooring</a>
+        <a href="painting.html">Painting</a>
+        <a href="drywall.html">Drywall</a>
+        <a href="siding.html">Siding</a>
+        <a href="carpentry.html">Carpentry</a>
+        <a href="fencing.html">Fencing</a>
+        <a href="commercial.html">Commercial</a>
+      </div>
+    </nav>
   </header>
 
   <main id="main-content">
-    <section class="hero">
+    <section class="hero" aria-labelledby="luna-title">
       <picture class="hero-media">
-        <img src="assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp" width="1672" height="941" alt="Large two-story house with multiple dark gabled roof sections, pale stone-textured and brick walls, tall dark-framed windows and an arched front entry. A pale curved driveway borders a green lawn. Trees frame the left side, with low planting beds, rounded shrubs and potted plants near the steps." fetchpriority="high" decoding="async" />
+        <img src="assets/images/illustrations/homepage/homepage-property-hero-representative-v1.webp" srcset="assets/media/luna-exterior-small.webp 1152w, assets/media/luna-exterior.webp 1672w" sizes="100vw" width="1672" height="941" alt="Large two-story house with multiple dark gabled roof sections, pale stone-textured and brick walls, tall dark-framed windows and an arched front entry. A pale curved driveway borders a green lawn. Trees frame the left side, with low planting beds, rounded shrubs and potted plants near the steps." fetchpriority="high" decoding="async" />
       </picture>
       <div class="hero-overlay" aria-hidden="true"></div>
-
       <div class="container hero-grid home-hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Based in Grand Prairie, Texas</p>
-          <h1>Dallas–Fort Worth<br /><span>General Contractor</span></h1>
-          <p class="hero-services"><a href="roofing.html"><u>Roofing</u></a> <b>•</b> <a href="mitigation.html"><u>Water Mitigation</u></a> <b>•</b> Remodeling <b>•</b> Insurance Claims</p>
-          <p class="hero-intro">
-            From a leaking roof to a water-damaged room, Luna handles roof repairs,
-            water extraction, drying and reconstruction. We also remodel homes and
-            commercial spaces. Ask for a written estimate. We speak English and Spanish.
-          </p>
-
+          <p class="luna-location">Dallas–Fort Worth General Contractor</p>
+          <h1 id="luna-title">Built for life in <span>North Texas.</span></h1>
+          <p class="hero-intro">Roofing, water damage restoration and remodeling for homes and businesses across Dallas–Fort Worth.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="tel:+18177845998"><svg class="inline-icon" aria-hidden="true" focusable="false"><use href="#icon-phone"></use></svg> Call (817) 784-5998</a>
-            <a class="btn btn-outline" href="#estimate-form">Get My Free Estimate</a>
-          </div>
-
-          <div class="trust-strip">
-            <a class="trust-item trust-item-link" href="https://www.google.com/maps/search/?api=1&amp;query=Luna%20General%20Contractors%2C%204906%20Red%20River%20Trail%2C%20Grand%20Prairie%2C%20TX%2075052" target="_blank" rel="noopener noreferrer" aria-label="View Luna General Contractors on Google">
-              <span class="trust-icon google">G</span>
-              <div><strong aria-label="Google rating 5.0 out of 5"><span class="google-stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span><span aria-hidden="true"> 5.0</span></strong><small>40 Reviews · View Profile</small></div>
-            </a>
-            <div class="trust-item">
-              <span class="trust-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg></span>
-              <div><strong>Local DFW Contractor</strong><small>Residential & commercial projects</small></div>
-            </div>
-            <div class="trust-item">
-              <span class="trust-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-file-check"></use></svg></span>
-              <div><strong>Claim Documentation</strong><small>Scope &amp; estimate support</small></div>
-            </div>
-            <div class="trust-item">
-              <span class="trust-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg></span>
-              <div><strong>Fast Project Response</strong><small>Water • Roofing • Storm damage</small></div>
-            </div>
+            <a class="btn btn-gold" href="#estimate-form">Get a free estimate <svg class="arr" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="btn btn-outline" href="projects.html">View our projects</a>
           </div>
         </div>
-
+        <div class="luna-rail">
+          <a class="luna-rating" href="https://www.google.com/maps/search/?api=1&amp;query=Luna%20General%20Contractors%2C%204906%20Red%20River%20Trail%2C%20Grand%20Prairie%2C%20TX%2075052" target="_blank" rel="noopener noreferrer" aria-label="Google rating on December 7, 2026. 5.0 from 40 reviews. View profile">
+            <strong>5.0</strong><span aria-hidden="true">★★★★★</span><small>40 Google reviews</small>
+          </a>
+          <div class="luna-slides" role="group" aria-label="Design inspiration" hidden>
+            <span class="luna-count" aria-live="polite" aria-atomic="true"><b>01</b><i></i>05</span>
+            <button type="button" aria-label="Previous design" data-shift="-1"><svg class="arr" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            <button type="button" aria-label="Next design" data-shift="1"><svg class="arr" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </div>
       </div>
       <p class="hero-image-disclosure">General contractor services — Dallas–Fort Worth</p>
     </section>
 
+    <nav class="luna-shortcuts" aria-label="Featured services">
+      <div class="container">
+        <a href="roofing.html"><svg class="trade-icon" viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 23 23 6l20 17M8 22v18h30V22M18 40V28h10v12M34 15V9h5v10"/><path class="brass" d="m12 24 11-9 11 9"/></svg><span>Roofing</span><svg class="go" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="mitigation.html"><svg class="trade-icon" viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 3C18 11 9 19 9 28a14 14 0 0 0 28 0C37 19 28 11 23 3Z"/><path class="brass" d="M16 28a7 7 0 0 0 7 7m-7-12 2-3"/></svg><span>Water mitigation</span><svg class="go" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="#services"><svg class="trade-icon" viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h34v33H6zM6 15h34M22 7v8m8 3v22M6 29h24M12 29v11"/><path class="brass" d="M17 25v-4a2 2 0 1 1 4 0m-6 13h3m6 0h3m7-10v4"/></svg><span>Remodeling</span><svg class="go" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="commercial.html"><svg class="trade-icon" viewBox="0 0 46 46" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 41h40M7 41V10l21-6v37m0-24h11v24M15 41v-8h5v8"/><path class="brass" d="M13 15h2m5 0h2m-9 6h2m5 0h2m-9 6h2m5 0h2m11-4h1m-1 6h1"/></svg><span>Commercial</span><svg class="go" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </nav>
+
     <section class="estimate-reviews-section" aria-label="Free estimate form and customer reviews">
       <div class="container estimate-reviews-layout">
         <aside class="estimate-card" aria-label="Free estimate form" id="estimate-form">
-          <h2>Get Your Free Estimate</h2>
-          <p>Fast, Easy & No Obligation</p>
+          <h2>Tell us about your project</h2>
+          <p>Request a free written estimate. No obligation.</p>
 
           <form action="https://formspree.io/f/maqrzbol" method="POST">
             <label>
@@ -472,10 +462,10 @@ layout: city-directory
       <div class="container">
         <div class="section-heading split-heading">
           <div>
-            <p class="eyebrow gold">Complete Solutions for Every Project</p>
-            <h2>Our Services</h2>
+            <p class="eyebrow gold">Residential &amp; commercial</p>
+            <h2>Explore our services</h2>
           </div>
-          <a class="btn btn-outline-light" href="services-by-city.html">View All Services →</a>
+          <a class="btn btn-outline-light" href="services-by-city.html">Services by city →</a>
         </div>
 
         <div class="service-grid">
@@ -606,8 +596,8 @@ layout: city-directory
       <div class="container">
         <div class="section-heading">
           <p class="eyebrow gold">Built Around the Actual Property</p>
-          <h2>A Clear Construction Process</h2>
-          <p>Large companies often force projects into a standard package. Luna starts with field conditions, the owner's priorities and a written scope that the crews can actually build.</p>
+          <h2>How we work</h2>
+          <p>We start with a site visit and a written scope, then coordinate the trades through the final walkthrough.</p>
         </div>
         <ol class="process-grid">
           <li class="process-card"><h3>Inspect &amp; Listen</h3><p>We review visible conditions, measurements, access, priorities and the way the space needs to function.</p></li>
@@ -663,8 +653,8 @@ layout: city-directory
         <div class="verified-projects-heading">
           <div>
             <p class="eyebrow gold">Documented DFW Work</p>
-            <h2 id="verified-projects-title">Recent Verified Projects</h2>
-            <p>Only projects with a dedicated case-study page and a documented city are shown here.</p>
+            <h2 id="verified-projects-title">Selected projects in DFW</h2>
+            <p>See what went into each project, from materials to finishes.</p>
           </div>
           <a class="verified-projects-all" href="projects.html">View all project case studies →</a>
         </div>
@@ -706,7 +696,7 @@ layout: city-directory
         <div class="reviews-shell luna-reviews-social"><div class="luna-reviews-main">
           <div class="reviews-header reviews-header-with-award">
             <div class="reviews-heading">
-            <h2>Real Customer Reviews <span>★★★★★</span></h2>
+            <h2>What our clients say <span>★★★★★</span></h2>
             <p><strong>5.0 Google Rating</strong> · Based on 40 reviews · Checked Dec. 7, 2026</p>
             <a class="btn btn-outline-light" href="https://www.google.com/maps/search/?api=1&amp;query=Luna%20General%20Contractors%2C%204906%20Red%20River%20Trail%2C%20Grand%20Prairie%2C%20TX%2075052" target="_blank" rel="noopener noreferrer">View Our Google Profile →</a>
           </div>
@@ -823,7 +813,7 @@ layout: city-directory
           <p class="eyebrow gold">Frequently Asked Questions</p>
           <h2>Before You Start a Project</h2>
           <p>Clear expectations make construction easier to compare and manage. These answers explain how Luna approaches work throughout Dallas–Fort Worth.</p>
-          <a class="btn btn-gold" href="#contact">Request a Free Estimate</a>
+          <a class="btn btn-gold" href="#estimate-form">Request a Free Estimate</a>
         </div>
         <div class="faq-list">
           <details><summary>What areas does Luna General Contractors serve?</summary><p>We serve residential and commercial properties throughout Dallas–Fort Worth, including Dallas, Fort Worth, Midlothian, Mansfield, Arlington, Grand Prairie and surrounding DFW communities. See our <a href="service-areas.html">service areas</a>.</p></details>
@@ -846,7 +836,7 @@ layout: city-directory
 
         <div class="contact-actions">
           <a class="btn btn-gold" href="tel:+18177845998">Call (817) 784-5998</a>
-          <a class="btn btn-outline" href="mailto:lunabestcontractors@gmail.com">Email lunabestcontractors@gmail.com</a>
+          <a class="btn btn-outline" href="#estimate-form">Request an estimate online</a>
         </div>
       </div>
     </section>

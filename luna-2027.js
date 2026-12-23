@@ -1,0 +1,175 @@
+// Enhance the shared navigation after script.js has installed the interior-page header.
+(() => {
+  const spanish = document.documentElement.lang.startsWith('es');
+  const copy = (en, es) => spanish ? es : en;
+  const one = (selector, root = document) => root.querySelector(selector);
+  const icon = d => '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+
+  function navigation() {
+    const header = one('header.site-header');
+    if (!header) return;
+    const nav = one('.main-nav', header);
+    const toggle = one('.menu-toggle', header);
+    const services = nav?.querySelector('a[href$="#services"], a[href$="#servicios"]');
+    const trades = one('.trade-bar', header);
+    const lang = one('.language-link', header);
+    const phone = one('.header-call a[href^="tel:"]', header);
+    if (!nav || !services || !toggle || !trades || !lang || !phone) return;
+    const topbar = nav.parentElement;
+    const group = document.createElement('details');
+    group.className = 'luna-trades';
+    const summary = document.createElement('summary');
+    summary.textContent = copy('Services', 'Servicios');
+    group.append(summary, trades);
+    services.before(group);
+    services.textContent = copy('All services', 'Todos los servicios');
+    one('.trade-bar-inner', trades).append(services);
+    // Keep the company and city links in the primary row; group the guides with the trades.
+    const resources = nav.querySelector('a[href$="articles.html"]');
+    if (resources) one('.trade-bar-inner', trades).append(resources);
+    nav.querySelector('a[href="index.html"]')?.remove();
+    nav.querySelector('a[href$="#estimate-form"]')?.remove();
+    const areas = one('a[href$="service-areas.html"]', nav);
+    if (areas && !spanish) areas.textContent = 'Service areas';
+    nav.id = 'main-nav';
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-label', copy('Menu', 'Menú'));
+    lang.className = 'luna-language';
+    lang.insertAdjacentHTML('afterbegin', icon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-5 5-5 15 0 20 5-5 5-15 0-20'));
+    topbar.insertBefore(lang, phone.parentElement);
+    phone.innerHTML = icon('M3 5a2 2 0 0 1 2-2h3l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v3a2 2 0 0 1-2 2C10 21 3 14 3 5Z') + '<span>(817) 784-5998</span>';
+    phone.setAttribute('aria-label', copy('Call', 'Llamar al') + ' (817) 784-5998');
+    phone.parentElement.replaceChildren(phone);
+    const close = () => {
+      group.open = false;
+      nav.classList.remove('open');
+      toggle.setAttribute('aria-expanded','false');
+    };
+    document.addEventListener('click', e => {
+      if (!header.contains(e.target) || e.target.closest('a')) close();
+      else if (!group.contains(e.target)) group.open = false;
+    });
+    document.addEventListener('focusin', e => {
+      if (!header.contains(e.target)) close();
+      else if (!group.contains(e.target)) group.open = false;
+    });
+    header.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (group.open) { group.open = false; summary.focus(); }
+      else if (nav.classList.contains('open')) { close(); toggle.focus(); }
+    });
+    matchMedia('(max-width: 1040px)').addEventListener('change', close);
+    header.classList.add('luna-ready');
+  }
+
+  function slideshow() {
+    const controls = one('.luna-slides');
+    const frame = one('.luna-home .hero-media img');
+    const slides = [...document.querySelectorAll('[data-page-owned-gallery-image]')];
+    if (!frame || !controls || slides.length < 2) return;
+    const firstSet = frame.srcset;
+    const fallback = () => { if (frame.srcset) frame.removeAttribute('srcset'); };
+    frame.addEventListener('error', fallback);
+    if (frame.complete && !frame.naturalWidth) fallback();
+    const small = spanish ? [] : [null, '/assets/media/luna-living.webp', '/assets/media/luna-patio.webp'];
+    const count = one('.luna-count', controls);
+    let current = 0;
+    let pending = 0;
+    function step(shift) {
+      current = (current + shift + slides.length) % slides.length;
+      const requested = current;
+      const token = ++pending;
+      const next = new Image();
+      const slide = slides[requested];
+      if (requested === 0 && firstSet) { next.sizes = '100vw'; next.srcset = firstSet; }
+      controls.setAttribute('aria-busy', 'true');
+      next.onload = () => {
+        if (token !== pending) return;
+        frame.srcset = next.srcset;
+        frame.src = next.src;
+        frame.alt = slide.alt;
+        one('b', count).textContent = String(requested + 1).padStart(2, '0');
+        count.style.setProperty('--progress', (requested + 1) / slides.length);
+        controls.removeAttribute('aria-busy');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          frame.animate([{opacity:.62},{opacity:1}], {duration:350, easing:'ease-out'});
+        }
+      };
+      next.onerror = () => {
+        if (token !== pending) return;
+        if (next.srcset) { next.removeAttribute('srcset'); return; }
+        if (next.src !== slide.src) { next.src = slide.src; return; }
+        current = Number(one('b', count).textContent) - 1;
+        controls.removeAttribute('aria-busy');
+      };
+      next.src = small[requested] || slide.src;
+    }
+    controls.hidden = false;
+    controls.addEventListener('click', e => {
+      const button = e.target.closest('button[data-shift]');
+      if (button) step(Number(button.dataset.shift));
+    });
+    controls.addEventListener('keydown', e => {
+      if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        step(e.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+  }
+
+  function gallery() {
+    const photos = [...document.querySelectorAll('[data-page-owned-gallery-thumbnail] img')];
+    if (!photos.length || typeof HTMLDialogElement === 'undefined') return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'luna-viewer';
+    dialog.setAttribute('aria-label', copy('Image viewer', 'Visor de imágenes'));
+    dialog.innerHTML = '<img alt=""><div><button type="button" data-dir="-1">' + icon('M20 12H4m7-7-7 7 7 7') +
+      '</button><output aria-live="polite"></output><button type="button" data-dir="1">' + icon('M4 12h16m-7-7 7 7-7 7') +
+      '</button><button type="button" autofocus>' + icon('M5 5l14 14M19 5 5 19') + '</button></div>';
+    document.body.append(dialog);
+    const [prev,next,exit] = dialog.querySelectorAll('button');
+    prev.ariaLabel = copy('Previous image','Imagen anterior');
+    next.ariaLabel = copy('Next image','Imagen siguiente');
+    exit.ariaLabel = copy('Close','Cerrar');
+    let index = 0;
+    function display(n) {
+      index = (n + photos.length) % photos.length;
+      const photo = photos[index];
+      const full = one('img', dialog);
+      full.src = photo.currentSrc || photo.src;
+      full.alt = photo.alt;
+      const isConcept = photo.closest('[data-representative-generated-illustration="true"]') || photo.src.includes('/illustrations/');
+      const caption = isConcept ? copy('Design inspiration', 'Idea de diseño') : (photo.closest('figure')?.querySelector('figcaption')?.textContent || photo.alt);
+      one('output', dialog).textContent = (index + 1) + ' / ' + photos.length + '   ·   ' + caption;
+    }
+    photos.forEach((photo,n) => photo.closest('button').addEventListener('click', () => {
+      display(n);
+      dialog.showModal();
+    }));
+    prev.onclick = () => display(index - 1);
+    next.onclick = () => display(index + 1);
+    exit.onclick = () => dialog.close();
+    dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') display(index - 1);
+      if (e.key === 'ArrowRight') display(index + 1);
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const profiles = one('.estimate-reviews-layout .luna-social-panel');
+    const footer = one('.site-footer');
+    if (profiles && footer) {
+      profiles.classList.add('luna-networks');
+      footer.before(profiles);
+    }
+    if (spanish) {
+      const directoryTitle = one('#directorio-luna > summary');
+      if (directoryTitle) directoryTitle.textContent = 'Ver ciudades y servicios en inglés';
+      const label = one('label[for="directory-query"]');
+      if (label) label.textContent = 'Busque en inglés por ciudad, servicio o tema';
+    }
+    navigation();
+    slideshow();
+    gallery();
+  });
+})();
