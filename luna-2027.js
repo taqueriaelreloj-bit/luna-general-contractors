@@ -229,11 +229,13 @@
       }
     }
     const cover = one('.luna-cover');
+    let fromCover = false;
     if (cover) {
       cover.setAttribute('aria-haspopup', 'dialog');
       cover.addEventListener('click', event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        fromCover = true;
         display(0);
         dialog.showModal();
       });
@@ -249,6 +251,11 @@
       });
     });
     dialog.addEventListener('close', () => {
+      if (fromCover) {
+        fromCover = false;
+        cover.focus({preventScroll:true});
+        return;
+      }
       const selected = photos[index].closest('button');
       selected.focus({preventScroll:true});
       selected.scrollIntoView({block:'nearest',inline:'nearest'});
