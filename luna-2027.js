@@ -164,6 +164,38 @@
     });
   }
 
+  function estimateQuestion() {
+    const answer = one('.luna-answer');
+    const question = one('#luna-question')?.textContent.trim();
+    const form = one('form#estimate-form, #estimate-form form');
+    if (!answer || !form || !question) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'luna-ask';
+    button.innerHTML = icon('M12 5v14M5 12h14') + copy('Add this question to my estimate request', 'Añadir esta pregunta a mi solicitud');
+    answer.append(button);
+    button.addEventListener('click', () => {
+      let field = one('textarea[name="message"]', form);
+      if (!field) {
+        // The compact form has no project details field until one is needed.
+        const label = document.createElement('label');
+        label.textContent = copy('Project details', 'Detalles del proyecto');
+        field = document.createElement('textarea');
+        field.name = 'message';
+        field.rows = 4;
+        label.append(field);
+        form.insertBefore(label, one('button[type="submit"]', form));
+      }
+      if (!field.value.includes(question)) {
+        field.value += (field.value.trim() ? '\n\n' : '') + question;
+        field.dispatchEvent(new Event('input', { bubbles:true }));
+      }
+      field.focus({preventScroll:true});
+      field.setSelectionRange(field.value.length, field.value.length);
+      field.scrollIntoView({block:'center'});
+    });
+  }
+
   function gallery() {
     const photos = [...document.querySelectorAll('[data-page-owned-gallery-thumbnail] img')];
     if (!photos.length || typeof HTMLDialogElement === 'undefined') return;
@@ -242,5 +274,6 @@
     navigation();
     slideshow();
     gallery();
+    estimateQuestion();
   });
 })();

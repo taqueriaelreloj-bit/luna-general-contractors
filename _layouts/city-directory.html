@@ -1,8 +1,8 @@
 {%- capture directory_head -%}
 <link rel="stylesheet" href="/city-service-directory.css">
 <script src="/city-service-directory.js" defer></script>
-<link rel="stylesheet" href="/luna-2027.css?v=2">
-<script src="/luna-2027.js?v=2" defer></script>
+<link rel="stylesheet" href="/luna-2027.css?v=3">
+<script src="/luna-2027.js?v=3" defer></script>
 </head>
 {%- endcapture -%}
 {%- capture directory_footer -%}
@@ -11,6 +11,22 @@
 {%- endcapture -%}
 {%- assign article = content | replace_first: 'src="script.js?v=', 'src="script.js?rev=20261223-2&amp;v=' -%}
 {%- assign slug = page.path | split: '/' | last -%}
+{%- assign opening = site.data.page_openings[slug] -%}
+{%- if opening -%}
+  {%- assign lead_tag = '<p>' -%}
+  {%- if slug == 'addison.html' -%}
+    {%- assign lead_tag = '<p class="hero-intro">' -%}
+  {%- endif -%}
+  {%- assign hero = article | split: '</h1>' | last | split: '</section>' | first -%}
+  {%- assign paragraphs = hero | split: lead_tag -%}
+  {%- if paragraphs[1] contains '</p>' -%}
+    {%- assign old_text = paragraphs[1] | split: '</p>' | first -%}
+    {%- assign original = lead_tag | append: old_text | append: '</p>' -%}
+    {%- assign new_tag = lead_tag | replace_first: '<p', '<p data-luna-opening' -%}
+    {%- assign replacement = opening | escape | prepend: new_tag | append: '</p>' -%}
+    {%- assign article = article | replace_first: original, replacement -%}
+  {%- endif -%}
+{%- endif -%}
 {%- assign tip = site.data.project_questions[slug] -%}
 {%- if tip -%}
   {%- assign insertion = '<!-- page-lead-layout:start -->' -%}
@@ -24,7 +40,9 @@
       <p class="luna-overline">Planning your project</p>
       <h2 id="luna-question">{{ tip.question | escape }}</h2>
     </div>
-    <p>{{ tip.answer | escape }}</p>
+    <div class="luna-answer">
+      <p>{{ tip.answer | escape }}</p>
+    </div>
   </div>
 </section>
 {{ insertion }}

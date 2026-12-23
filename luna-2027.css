@@ -358,7 +358,15 @@ html:has(.luna-viewer[open],.general-gallery__lightbox[open]) {overflow:hidden}
 .luna-fieldnote .luna-overline {display:flex;align-items:center;gap:12px;font:700 11px/1.4 var(--l-type);letter-spacing:.13em;text-transform:uppercase;color:#775005;margin:0 0 14px}
 .luna-fieldnote .luna-overline::before {content:"";width:36px;height:2px;background:#c58a12}
 .luna-fieldnote h2 {margin:0;font:600 clamp(24px,2.35vw,38px)/1.16 var(--l-type);letter-spacing:-.04em;color:var(--l-ink);text-transform:none}
-.luna-fieldnote .container>p {font:400 clamp(16px,1.25vw,20px)/1.65 var(--l-type);margin:0;text-wrap:pretty;color:#363e41;max-width:64ch}
+.luna-answer>p {font:400 clamp(16px,1.25vw,20px)/1.65 var(--l-type);margin:0;text-wrap:pretty;color:#363e41;max-width:64ch}
+.luna-ask {
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:10px 0 0;
+  padding:6px 0;border:0;background:none;color:var(--l-ink);text-align:left;cursor:pointer;
+  font:600 15px/1.4 var(--l-type);letter-spacing:-.015em;
+}
+.luna-ask svg {width:25px;height:25px;padding:4px;background:var(--l-sun);border-radius:50%;flex:none}
+.luna-ask:hover {text-decoration:underline;text-underline-offset:4px}
+[data-luna-opening] {text-wrap:pretty}
 @media(max-width:760px){.luna-fieldnote .container{grid-template-columns:1fr;gap:16px}}
 @media(prefers-reduced-motion:reduce){
   html {scroll-behavior:auto}

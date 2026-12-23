@@ -157,10 +157,11 @@ def validate_robots(path: Path) -> list[str]:
 def validate_page_copy(urls: list[str]) -> list[str]:
     """Check editorial copy independently of titles, contact blocks and city names."""
     from collections import Counter
-    from html import unescape
+    from html import escape, unescape
 
     names = {url.removeprefix(DOMAIN + "/") or "index.html" for url in urls}
     answers = json.loads((ROOT / "_data/project_questions.json").read_text(encoding="utf-8"))
+    openings = json.loads((ROOT / "_data/page_openings.json").read_text(encoding="utf-8"))
     cities = {p.removesuffix("-roofing.html") for p in names if p.endswith("-roofing.html")}
     cities.update({"addison", "aledo", "benbrook", "denton", "flower-mound", "highland-village", "weatherford"})
     pattern = "|".join(city.replace("-", "[ -]") for city in sorted(cities, key=len, reverse=True))
@@ -178,6 +179,17 @@ def validate_page_copy(urls: list[str]) -> list[str]:
     layout = (ROOT / "_layouts/city-directory.html").read_text(encoding="utf-8")
     if "site.data.project_questions" not in layout or "tip.answer" not in layout:
         errors.append("City layout does not render project questions")
+    if "site.data.page_openings" not in layout or "data-luna-opening" not in layout:
+        errors.append("City layout does not render the individual openings")
+    for name in sorted((openings.keys() | answers.keys()) - names):
+        errors.append(f"{name}: editorial copy has no sitemap URL")
+    local = {name for name in names if name.removesuffix(".html") in cities
+             or name.startswith(tuple(city + "-" for city in cities))}
+    for name in sorted(local - answers.keys()):
+        errors.append(f"{name}: missing local project question")
+    for name in sorted(openings.keys() - local):
+        errors.append(f"{name}: unexpected local introduction")
+    introductions = {}
     for field in ("question", "answer"):
         copy = [normalize(item[field]) for item in answers.values()]
         if len(copy) != len(set(copy)) or "" in copy:
@@ -195,6 +207,25 @@ def validate_page_copy(urls: list[str]) -> list[str]:
             errors.append(f"{name}: no main content")
             continue
         body = exclude.sub("", match.group(1))
+        if name in local:
+            # Match the first paragraph under the heading, including the older Addison layout.
+            tag = '<p class="hero-intro">' if name == "addison.html" else "<p>"
+            hero = body.rpartition("</h1>")[2].partition("</section>")[0]
+            _, found, tail = hero.partition(tag)
+            current, end, _ = tail.partition("</p>")
+            if not found or not end or not current.strip():
+                errors.append(f"{name}: could not locate introduction")
+                continue
+            if name in openings:
+                original = tag + current + "</p>"
+                if source.count(original) != 1:
+                    errors.append(f"{name}: ambiguous introduction match")
+                current = escape(openings[name])
+                body = body.replace(original, tag + current + "</p>", 1)
+            lead = normalize(current)
+            if len(lead.split()) < 12 or lead in introductions:
+                errors.append(f"{name}: short introduction or duplicate of {introductions.get(lead)}")
+            introductions[lead] = name
         items = {normalize(m[2]) for m in re.finditer(r"<(p|li|h[23]|summary)\b[^>]*>(.*?)</\1>", body, re.S | re.I)}
         if name in answers:
             if "layout: city-directory" not in source[:80]:
@@ -203,10 +234,11 @@ def validate_page_copy(urls: list[str]) -> list[str]:
         passages[name] = {s for s in items if len(s.split()) >= 12}
         counts.update(passages[name])
     for name, items in passages.items():
-        if not any(counts[item] == 1 for item in items):
-            errors.append(f"{name}: needs a distinct passage of at least 12 words beyond city substitutions")
+        if sum(counts[item] == 1 for item in items) < 2:
+            errors.append(f"{name}: needs two distinct passages of at least 12 words beyond city substitutions")
     if not errors:
-        print(f"Original copy verified on {len(passages)} URLs with {len(names & answers.keys())} project answers.")
+        print(f"Two or more distinct passages verified on {len(passages)} URLs, "
+              f"with {len(introductions)} distinct local introductions and {len(names & answers.keys())} project answers.")
     return errors
 
 

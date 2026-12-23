@@ -22,6 +22,7 @@ HOME = DOMAIN + "/"
 
 def inventory(archive):
     pages = {}
+    openings = answers = 0
     with tarfile.open(archive, "r:") as site:
         files = {item.name.removeprefix("./"): item for item in site if item.isfile()}
         key = site.extractfile(files[KEY_PATH]).read().decode().strip()
@@ -42,8 +43,11 @@ def inventory(archive):
                 continue
             if meta.canonicals == [url] or (not meta.canonicals and url in listed):
                 pages[url] = hashlib.sha256(data).hexdigest()
+                openings += b"<p data-luna-opening" in data
+                answers += b'class="luna-answer"' in data
     if HOME not in pages:
         raise ValueError("Missing canonical homepage in the published artifact")
+    print(f"Published HTML: {openings} custom openings and {answers} project answers.", flush=True)
     return key, pages
 
 
