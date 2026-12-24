@@ -169,7 +169,7 @@ def validate_page_copy(urls: list[str]) -> list[str]:
     city_re = re.compile(r"\b(?:" + pattern + r")\b", re.I)
     exclude = re.compile(
         r"<!-- page-lead-layout:start -->.*?<!-- page-lead-layout:end -->"
-        r"|<(nav|form|script|style|svg)\b[^>]*>.*?</\1>", re.S | re.I
+        r"|<(nav|form|script|style|svg|noscript)\b[^>]*>.*?</\1>", re.S | re.I
     )
 
     def normalize(text: str) -> str:

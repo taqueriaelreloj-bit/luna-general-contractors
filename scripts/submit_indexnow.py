@@ -33,7 +33,7 @@ class PublishedCopy:
         self.city = re.compile(r"\b(?:" + pattern + r")\b", re.I)
         self.exclude = re.compile(
             r"<!-- page-lead-layout:start -->.*?<!-- page-lead-layout:end -->"
-            r"|<(nav|form|script|style|svg)\b[^>]*>.*?</\1>", re.S | re.I)
+            r"|<(nav|form|script|style|svg|noscript)\b[^>]*>.*?</\1>", re.S | re.I)
         self.counts = Counter()
         self.pages = {}
         self.references = set()
