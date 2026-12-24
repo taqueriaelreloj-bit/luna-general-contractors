@@ -97,6 +97,97 @@
     header.classList.add('luna-ready');
   }
 
+  // Only use a destination when this city's published directory actually lists it.
+  function cityServices() {
+    const path = location.pathname;
+    if (spanish || !/^\/[a-z0-9-]+\.html$/.test(path)) return;
+    const current = one('#directorio-luna a[href="' + path + '"]');
+    const group = current?.closest('.directory-group');
+    if (!group) return;
+    const entries = [...group.querySelectorAll('a[href]')];
+    const overview = entries.find(link => / overview$/i.test(link.textContent.trim()));
+    if (!overview) return;
+    const prefix = overview.pathname.slice(0, -5) + '-';
+    if (overview.pathname !== path && !path.startsWith(prefix)) return;
+    const city = one('summary span', group)?.textContent.trim();
+    const destinations = new Map(entries.filter(link => link.pathname.startsWith(prefix))
+      .map(link => [link.pathname.slice(prefix.length, -5), link.pathname]));
+    if (!city || !destinations.has('roofing')) return;
+    const aliases = {mitigation:'water-damage-restoration', kitchens:'kitchen-remodeling',
+      bathrooms:'bathroom-remodeling', commercial:'commercial-construction'};
+    const menu = one('.site-header .luna-trades .trade-bar');
+    if (menu) {
+      menu.setAttribute('aria-label', 'Services in ' + city);
+      for (const link of menu.querySelectorAll('a')) {
+        if (link.hash === '#services') {
+          link.textContent = 'All services in ' + city;
+          link.href = overview.pathname + '#services';
+          continue;
+        }
+        const key = link.pathname.slice(1, -5);
+        const target = destinations.get(aliases[key] || key);
+        if (!target) continue;
+        link.href = target;
+        if (path === target) link.setAttribute('aria-current', 'page');
+      }
+    }
+    const grid = [...document.querySelectorAll('main .local-services')].find(block =>
+      block.querySelectorAll('a[href]').length >= 24);
+    if (!grid) return;
+    const title = grid.previousElementSibling;
+    if (!one('#services')) {
+      const target = title?.matches('h2') && !title.id ? title : grid;
+      if (!target.id) target.id = 'services';
+    }
+    if (path === overview.pathname) return;
+    const pairs = {
+      'backsplash-installation': ['kitchen-remodeling', 'cabinet-installation', 'painting', 'drywall'],
+      'bathroom-remodeling': ['shower-remodeling', 'flooring', 'cabinet-installation', 'painting'],
+      'cabinet-installation': ['carpentry', 'kitchen-remodeling', 'backsplash-installation', 'painting'],
+      'carpentry': ['door-installation', 'cabinet-installation', 'painting', 'siding'],
+      'commercial-construction': ['general-contractor', 'drywall', 'painting', 'flooring'],
+      'concrete-driveways': ['foundation-repair', 'fencing', 'outdoor-living', 'general-contractor'],
+      'door-installation': ['window-replacement', 'carpentry', 'painting', 'siding'],
+      'drywall': ['painting', 'carpentry', 'water-damage-restoration', 'room-additions'],
+      'fencing': ['outdoor-living', 'pergolas', 'concrete-driveways', 'carpentry'],
+      'flooring': ['carpentry', 'painting', 'kitchen-remodeling', 'water-damage-restoration'],
+      'foundation-repair': ['concrete-driveways', 'drywall', 'flooring', 'door-installation'],
+      'general-contractor': ['roofing', 'whole-home-remodeling', 'commercial-construction', 'room-additions'],
+      'insurance-claims': ['roofing', 'water-damage-restoration', 'siding', 'drywall'],
+      'kitchen-remodeling': ['cabinet-installation', 'backsplash-installation', 'flooring', 'painting'],
+      'outdoor-living': ['patio-covers', 'pergolas', 'fencing', 'concrete-driveways'],
+      'painting': ['drywall', 'carpentry', 'siding', 'cabinet-installation'],
+      'patio-covers': ['pergolas', 'outdoor-living', 'roofing', 'carpentry'],
+      'pergolas': ['patio-covers', 'carpentry', 'fencing', 'outdoor-living'],
+      'roofing': ['insurance-claims', 'water-damage-restoration', 'siding', 'window-replacement'],
+      'room-additions': ['general-contractor', 'whole-home-remodeling', 'foundation-repair', 'roofing'],
+      'shower-remodeling': ['bathroom-remodeling', 'flooring', 'carpentry', 'drywall'],
+      'siding': ['window-replacement', 'painting', 'roofing', 'carpentry'],
+      'water-damage-restoration': ['insurance-claims', 'drywall', 'flooring', 'roofing'],
+      'whole-home-remodeling': ['kitchen-remodeling', 'bathroom-remodeling', 'room-additions', 'general-contractor'],
+      'window-replacement': ['door-installation', 'siding', 'carpentry', 'painting']
+    };
+    const related = pairs[path.slice(prefix.length, -5)];
+    if (!related || !title?.matches('h2')) return;
+    const links = [...grid.children];
+    const featured = related.map(key => links.find(link => link.pathname === destinations.get(key)));
+    if (links.length !== 24 || !links.every(link => link.matches('a')) || !featured.every(Boolean)) return;
+    const rest = document.createElement('details');
+    rest.className = 'luna-more-services';
+    const summary = document.createElement('summary');
+    const remaining = links.filter(link => !featured.includes(link));
+    summary.textContent = remaining.length + ' more services in ' + city;
+    const list = document.createElement('div');
+    list.className = 'local-services';
+    list.append(...remaining);
+    rest.append(summary, list);
+    grid.replaceChildren(...featured);
+    grid.classList.add('luna-related');
+    grid.after(rest);
+    title.textContent = 'Related services in ' + city;
+    title.classList.add('luna-related-title');
+  }
+
   function slideshow() {
     const controls = one('.luna-slides');
     const frame = one('.luna-home .hero-media img');
@@ -289,6 +380,7 @@
       }
     }
     navigation();
+    cityServices();
     slideshow();
     gallery();
     estimateQuestion();

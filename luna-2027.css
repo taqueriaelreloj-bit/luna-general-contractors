@@ -444,3 +444,74 @@ body .luna-cover:focus-visible {outline-offset:-6px;outline:3px solid var(--l-su
   html {scroll-behavior:auto}
   .site-header *,.luna-home *,.luna-viewer * {animation:none!important;transition:none!important}
 }
+/* Local project guidance and links to complementary trades. */
+body main .sg-card--component-image .sg-card__component-visual figcaption {
+  color:#e4ebed;background:#111820;font:400 14px/1.5 var(--l-type);padding:12px 17px 16px
+}
+body main .sg-process article {border-radius:6px;border-top:2px solid #cc9017}
+body main .sg-process article h3 {margin:10px 0;font:600 21px/1.2 var(--l-type);letter-spacing:-.03em}
+body main .sg-process article span {font:600 15px/1.3 var(--l-type);color:#7e5104;font-variant-numeric:tabular-nums}
+body main [data-luna-plan],body main [data-luna-request] {text-wrap:pretty}
+body main .local-grid article:has(>[data-luna-plan]){
+  align-self:start;border-left:3px solid #dda62d;background:var(--l-paper);
+  border-radius:0 8px 8px 0;padding:clamp(22px,2.8vw,42px)
+}
+body main .local-grid article:has(>[data-luna-plan]) h2 {margin:0 0 14px;font-size:clamp(24px,2.25vw,36px)}
+body main .local-grid article>[data-luna-plan] {margin:0;line-height:1.65}
+body main .local-content>.container {width:var(--l-wrap)}
+body main .local-services {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 36px;
+}
+body main .local-services a {
+  display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:10px;
+  padding:15px 17px;background:#fff;color:var(--l-ink);border:1px solid #d9ddda;border-radius:7px;
+  font:600 16px/1.35 var(--l-type);letter-spacing:-.018em;text-decoration:none;overflow-wrap:anywhere;
+}
+body main .local-services a::after {content:"";width:8px;height:8px;border-right:2px solid #926400;border-top:2px solid #926400;transform:rotate(45deg);flex:none}
+body main .local-services a:is(:hover,:focus-visible){background:#fff7e4;border-color:#c28a14;color:#232424}
+body main .luna-related-title {margin-top:44px}
+body main .luna-related {margin-bottom:6px}
+body main .luna-more-services {margin:0 0 clamp(35px,4vw,64px)}
+.luna-more-services>summary {
+  cursor:pointer;display:flex;justify-content:flex-start;align-items:center;gap:12px;min-height:48px;
+  padding:8px 0;list-style:none;color:#734c00;font-weight:600;line-height:1.35;width:fit-content;max-width:100%
+}
+.luna-more-services>summary::-webkit-details-marker {display:none}
+.luna-more-services>summary::before {content:"+";width:23px;height:23px;flex:none;background:var(--l-sun);color:var(--l-ink);border-radius:50%;font:500 20px/23px var(--l-type);text-align:center}
+.luna-more-services[open]>summary::before {content:"−"}
+.luna-more-services>summary:hover {text-decoration:underline;text-underline-offset:4px}
+body main .luna-more-services .local-services {margin-top:6px}
+body main .local-near {display:flex;gap:6px 22px;flex-wrap:wrap;margin:8px 0 30px}
+body main .local-near a {display:inline-flex;align-items:center;min-height:44px;color:#7d5400;margin:0;text-underline-offset:4px;font-weight:600}
+body main .local-content .faq summary {font-weight:600;line-height:1.45}
+body main .local-content .faq details>p {max-width:80ch;line-height:1.65}
+body main .contact-section.complete-contact {background:#131d20;border-top:none}
+body main .complete-contact .contact-grid {width:var(--l-wrap);gap:clamp(22px,4vw,64px)}
+body main .complete-contact .contact-grid h2 {
+  margin:10px 0 16px;color:white;font:600 clamp(30px,3.4vw,58px)/1.08 var(--l-type);
+  text-wrap:balance;letter-spacing:-.045em;text-transform:none
+}
+body main .complete-contact .contact-grid .eyebrow {margin:0;color:var(--l-sun);font:600 12px/1.4 var(--l-type);letter-spacing:.12em}
+body main .complete-contact [data-luna-plan],body main .complete-contact [data-luna-request]{max-width:66ch;margin:0;font:400 clamp(16px,1.25vw,20px)/1.6 var(--l-type);color:#edf1f1}
+body main .complete-contact [data-luna-plan]+[data-luna-request] {margin-top:11px}
+body main .complete-contact .contact-actions a {min-height:50px;font-size:15px}
+body main .complete-contact .contact-actions .btn-outline {color:#fff;border-color:#ffffff88}
+body main .complete-contact .contact-actions .btn-outline:hover {color:#111;background:#fff}
+body .site-header .luna-trades .trade-bar a[aria-current=page]{background:#fff3d4;color:#533b06}
+body .site-header .luna-trades .trade-bar a[href$="#services"]{line-height:1.3}
+.luna-gallery-guide {width:var(--l-wrap);display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:24px auto 56px;padding:clamp(24px,3vw,48px);background:var(--l-paper);border-radius:10px;color:var(--l-ink)}
+.luna-gallery-guide h2 {font:600 clamp(23px,2vw,32px)/1.12 var(--l-type);letter-spacing:-.035em;margin:0}
+.luna-gallery-guide p {margin:12px 0;line-height:1.6}
+.luna-gallery-guide a {color:#764d00;text-underline-offset:4px;font-weight:600}
+@media(max-width:1024px){body main .local-services {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .luna-gallery-guide {grid-template-columns:1fr;gap:18px}
+  body main .complete-contact .contact-actions {width:100%;max-width:440px}
+  body main .local-services {gap:8px}
+  body main .local-services a {font-size:15px;padding:12px;min-height:52px}
+}
+@media(max-width:520px){
+  body main .local-services {grid-template-columns:1fr;gap:0}
+  body main .local-services a {min-height:47px;border:0;border-bottom:1px solid #d9ddda;border-radius:0;padding:11px 6px 11px 0}
+  body main .luna-more-services>summary {font-size:15px;min-height:54px}
+}

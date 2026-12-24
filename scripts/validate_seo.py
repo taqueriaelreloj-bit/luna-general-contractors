@@ -162,6 +162,7 @@ def validate_page_copy(urls: list[str]) -> list[str]:
     names = {url.removeprefix(DOMAIN + "/") or "index.html" for url in urls}
     answers = json.loads((ROOT / "_data/project_questions.json").read_text(encoding="utf-8"))
     openings = json.loads((ROOT / "_data/page_openings.json").read_text(encoding="utf-8"))
+    scopes = json.loads((ROOT / "_data/project_scope.json").read_text(encoding="utf-8"))
     cities = {p.removesuffix("-roofing.html") for p in names if p.endswith("-roofing.html")}
     cities.update({"addison", "aledo", "benbrook", "denton", "flower-mound", "highland-village", "weatherford"})
     pattern = "|".join(city.replace("-", "[ -]") for city in sorted(cities, key=len, reverse=True))
@@ -181,10 +182,14 @@ def validate_page_copy(urls: list[str]) -> list[str]:
         errors.append("City layout does not render project questions")
     if "site.data.page_openings" not in layout or "data-luna-opening" not in layout:
         errors.append("City layout does not render the individual openings")
-    for name in sorted((openings.keys() | answers.keys()) - names):
+    if "site.data.project_scope" not in layout or "scope.plan" not in layout or "scope.request" not in layout:
+        errors.append("City layout does not render the project planning and estimate copy")
+    for name in sorted((openings.keys() | answers.keys() | scopes.keys()) - names):
         errors.append(f"{name}: editorial copy has no sitemap URL")
     prefixes = tuple(city + "-" for city in cities)
     local = {name for name in names if name.removesuffix(".html") in cities or name.startswith(prefixes)}
+    for name in sorted(local - scopes.keys()):
+        errors.append(f"{name}: missing planning detail or estimate prompt")
     for name in sorted(local - answers.keys()):
         errors.append(f"{name}: missing local project question")
     for name in sorted(openings.keys() - local):
@@ -194,6 +199,13 @@ def validate_page_copy(urls: list[str]) -> list[str]:
         copy = [normalize(item[field]) for item in answers.values()]
         if len(copy) != len(set(copy)) or "" in copy:
             errors.append(f"Empty or duplicate project {field}")
+    planning = set()
+    for name, scope in scopes.items():
+        for field in ("plan", "request"):
+            value = normalize(scope.get(field, ""))
+            if len(value.split()) < 12 or value in planning:
+                errors.append(f"{name}: short or repeated {field} copy")
+            planning.add(value)
     passages = {}
     counts = Counter()
     for name in sorted(names):
@@ -226,16 +238,28 @@ def validate_page_copy(urls: list[str]) -> list[str]:
             if len(lead.split()) < 12 or lead in introductions:
                 errors.append(f"{name}: short introduction or duplicate of {introductions.get(lead)}")
             introductions[lead] = name
+        if name in scopes:
+            if "layout: city-directory" not in source[:80] or 'id="site-contact-heading"' not in body:
+                errors.append(f"{name}: missing layout or final estimate section for project details")
+            # The layout replaces these shared lines, which must not count as original copy.
+            for standard in (
+                "Scheduling, access, protection, materials, trade coordination, cleanup and any hidden conditions are reviewed before work begins.",
+                "Tell us about your property and the work you have in mind. We can discuss the scope, access, material selections and next steps.",
+                "Cuéntenos qué quiere cambiar en su propiedad. Revisaremos con usted el alcance del trabajo, el acceso y los materiales.",
+            ):
+                body = body.replace("<p>" + standard + "</p>", "")
         items = {normalize(m[2]) for m in re.finditer(r"<(p|li|h[23]|summary)\b[^>]*>(.*?)</\1>", body, re.S | re.I)}
         if name in answers:
             if "layout: city-directory" not in source[:80]:
                 errors.append(f"{name}: missing layout for project answer")
             items.add(normalize(answers[name]["answer"]))
+        if name in scopes:
+            items.update(normalize(scopes[name][field]) for field in ("plan", "request"))
         passages[name] = {s for s in items if len(s.split()) >= 12}
         counts.update(passages[name])
     for name, items in passages.items():
-        if sum(counts[item] == 1 for item in items) < 2:
-            errors.append(f"{name}: needs two distinct passages of at least 12 words beyond city substitutions")
+        if sum(counts[item] == 1 for item in items) < 4:
+            errors.append(f"{name}: needs four distinct passages of at least 12 words beyond city substitutions")
     # Report shared phrases separately: necessary product names can legitimately recur.
     phrases = Counter()
     for lead in introductions:
@@ -243,7 +267,8 @@ def validate_page_copy(urls: list[str]) -> list[str]:
         phrases.update({tuple(words[i:i+7]) for i in range(len(words) - 6)})
     print(f"Seven-word sequences shared across local introductions: {sum(n > 1 for n in phrases.values())}.")
     if not errors:
-        print(f"Two or more distinct passages verified on {len(passages)} URLs, "
+        print(f"Verified {len(planning)} distinct planning details and estimate prompts.")
+        print(f"Four or more distinct passages verified on {len(passages)} URLs, "
               f"with {len(introductions)} distinct local introductions and {len(names & answers.keys())} project answers.")
     return errors
 

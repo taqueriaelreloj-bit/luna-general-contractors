@@ -1,8 +1,8 @@
 {%- capture directory_head -%}
 <link rel="stylesheet" href="/city-service-directory.css">
 <script src="/city-service-directory.js" defer></script>
-<link rel="stylesheet" href="/luna-2027.css?v=4">
-<script src="/luna-2027.js?v=5" defer></script>
+<link rel="stylesheet" href="/luna-2027.css?v=6">
+<script src="/luna-2027.js?v=6" defer></script>
 </head>
 {%- endcapture -%}
 {%- capture directory_footer -%}
@@ -25,6 +25,31 @@
     {%- assign new_tag = lead_tag | replace_first: '<p', '<p data-luna-opening' -%}
     {%- assign replacement = opening | escape | prepend: new_tag | append: '</p>' -%}
     {%- assign article = article | replace_first: original, replacement -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign scope = site.data.project_scope[slug] -%}
+{%- if scope -%}
+  {%- assign common_plan = '<p>Scheduling, access, protection, materials, trade coordination, cleanup and any hidden conditions are reviewed before work begins.</p>' -%}
+  {%- assign common_step = '<h3>Review the existing condition</h3><p>Bring photographs, dimensions and any relevant previous repair records to the discussion.</p>' -%}
+  {%- assign common_request = '<p>Tell us about your property and the work you have in mind. We can discuss the scope, access, material selections and next steps.</p>' -%}
+  {%- if slug == 'proyecto-backsplash-cocina-mansfield.html' -%}
+    {%- assign common_request = '<p>Cuéntenos qué quiere cambiar en su propiedad. Revisaremos con usted el alcance del trabajo, el acceso y los materiales.</p>' -%}
+  {%- endif -%}
+  {%- capture plan -%}<p data-luna-plan>{{ scope.plan | escape }}</p>{%- endcapture -%}
+  {%- capture request -%}<p data-luna-request>{{ scope.request | escape }}</p>{%- endcapture -%}
+  {%- if article contains common_plan -%}
+    {%- assign article = article | replace_first: common_plan, plan -%}
+  {%- elsif article contains common_step -%}
+    {%- assign step = '<h3>Planning detail</h3>' | append: plan -%}
+    {%- assign article = article | replace_first: common_step, step -%}
+  {%- else -%}
+    {%- assign request = plan | append: request -%}
+  {%- endif -%}
+  {%- if article contains common_request -%}
+    {%- assign article = article | replace_first: common_request, request -%}
+  {%- else -%}
+    {%- assign end_copy = request | append: '</div><div class="contact-actions">' -%}
+    {%- assign article = article | replace_first: '</div><div class="contact-actions">', end_copy -%}
   {%- endif -%}
 {%- endif -%}
 {%- assign tip = site.data.project_questions[slug] -%}

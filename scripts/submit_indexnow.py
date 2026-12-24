@@ -1,4 +1,6 @@
 """Send only changed public URLs from a successful GitHub Pages deployment."""
+from collections import Counter
+from html import unescape
 import hashlib
 import json
 import os
@@ -20,6 +22,48 @@ ENDPOINT = "https://www.bing.com/indexnow"
 HOME = DOMAIN + "/"
 
 
+class PublishedCopy:
+    """Check the actual HTML in the Pages archive without fetching the site again."""
+
+    def __init__(self, listed):
+        areas = {"addison", "aledo", "benbrook", "denton", "flower-mound", "highland-village", "weatherford"}
+        areas.update(url.rsplit("/", 1)[-1].removesuffix("-roofing.html")
+                     for url in listed if url and url.endswith("-roofing.html"))
+        pattern = "|".join(re.escape(city).replace(r"\-", "[ -]") for city in sorted(areas, key=len, reverse=True))
+        self.city = re.compile(r"\b(?:" + pattern + r")\b", re.I)
+        self.exclude = re.compile(
+            r"<!-- page-lead-layout:start -->.*?<!-- page-lead-layout:end -->"
+            r"|<(nav|form|script|style|svg)\b[^>]*>.*?</\1>", re.S | re.I)
+        self.counts = Counter()
+        self.pages = {}
+        self.references = set()
+        self.plans = self.requests = 0
+
+    def add(self, path, data):
+        body = data.partition(b"<main")[2].partition(b"</main>")[0].decode("utf-8", errors="replace")
+        self.plans += "<p data-luna-plan>" in body
+        self.requests += "<p data-luna-request>" in body
+        self.references.update(re.findall(r'href="/?([a-z0-9-]+\.html)(?=[?#"])', body))
+        passages = set()
+        for _, value in re.findall(r"<(p|li|h[23]|summary)\b[^>]*>(.*?)</\1>", self.exclude.sub("", body), re.S | re.I):
+            text = unescape(re.sub(r"<[^>]*>", " ", value)).lower()
+            normalized = re.sub(r"[^a-z0-9]+", " ", self.city.sub("city", text)).strip()
+            if len(normalized.split()) >= 12:
+                passages.add(normalized)
+        self.pages[path] = passages
+        self.counts.update(passages)
+
+    def report(self):
+        totals = {path: sum(self.counts[p] == 1 for p in items) for path, items in self.pages.items()}
+        low = [path for path, count in totals.items() if count < 4]
+        missing = sorted(self.references - self.pages.keys())
+        print(f"Rendered planning details: {self.plans}. Estimate prompts: {self.requests}.")
+        print(f"Published copy: {len(totals) - len(low)}/{len(totals)} pages with four distinct passages or more.")
+        print(f"Internal HTML destinations in main: {len(self.references)}. Missing from inventory: {len(missing)}.")
+        if low or missing:
+            print(f"Review copy: {low[:10]}. Review links: {missing[:10]}.")
+
+
 def inventory(archive):
     pages = {}
     openings = answers = 0
@@ -31,6 +75,7 @@ def inventory(archive):
             raise ValueError("Invalid deployed IndexNow verification file")
         sitemap = ElementTree.parse(site.extractfile(files["sitemap.xml"]))
         listed = {node.text for node in sitemap.findall(f"{{{NS}}}url/{{{NS}}}loc")}
+        audit = PublishedCopy(listed)
         for path, member in files.items():
             if not path.lower().endswith(".html") or path.startswith(("/", ".")):
                 continue
@@ -44,6 +89,7 @@ def inventory(archive):
                 continue
             if meta.canonicals == [url] or (not meta.canonicals and url in listed):
                 pages[url] = hashlib.sha256(data).hexdigest()
+                audit.add(path, data)
                 openings += b"<p data-luna-opening" in data
                 answers += b'class="luna-answer"' in data
                 cover = re.search(br'<a class="luna-cover"[^>]*>\s*<img [^>]*?src="([^"]+)"', data)
@@ -51,6 +97,7 @@ def inventory(archive):
                     covers.append(cover[1])
     if HOME not in pages:
         raise ValueError("Missing canonical homepage in the published artifact")
+    audit.report()
     print(f"Published HTML: {openings} custom openings and {answers} project answers.", flush=True)
     print(f"Local covers: {len(covers)} pages, {len(set(covers))} distinct image paths.", flush=True)
     return key, pages
